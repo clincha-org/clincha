@@ -24,9 +24,9 @@ Loki chunks, all media volumes. Captured 2026-08-01.
 | BMC | ASPEED AST2400 (graphics at 06:00.0), IPMI on a dedicated port |
 
 The model designation is Supermicro's 36-bay platform (24 front + 12 rear 3.5" hot-swap bays).
-**TrueNAS reports no SES enclosure**, so drive-to-bay mapping is not available from software —
-the bays are almost certainly cabled straight to the HBAs rather than through an expander
-backplane. Label the bays physically before pulling anything.
+**TrueNAS reports no SES enclosure**, so the bays are cabled straight to the HBAs and there are no
+locate LEDs. The bay map under [Drives](#drives) was built by hand from photos — use it before
+pulling anything.
 
 ## CPU
 
@@ -70,19 +70,38 @@ physically before buying drives.
 
 ### Drives
 
-| Device | Model | Size | Type | Pool | Temp |
-|--------|-------|------|------|------|------|
-| sda | Crucial CT500BX500SSD1 | 500 GB | SSD | userstore | 43 °C |
-| sdb | Crucial CT500BX500SSD1 | 500 GB | SSD | userstore | 38 °C |
-| sdc | Patriot P210 256GB | 256 GB | SSD | boot-pool | 39 °C |
-| sde | Patriot P210 256GB | 256 GB | SSD | boot-pool | 37 °C |
-| sdd, sdg, sdh, sdk, sdm, sdn | Seagate ST4000VN008 (IronWolf) | 4 TB | 5980 rpm | data | 36–40 °C |
-| sdf, sdo, sdp | Seagate ST4000DM004 (Barracuda) | 4 TB | 5400 rpm | data | 40–45 °C |
-| sdl | WD WD40EFRX (Red) | 4 TB | 5400 rpm | data | 41 °C |
-| sdi | WD WD30EZRX (Green) | 3 TB | 5400 rpm | backups | 40 °C |
-| sdj | TPH01203000GB | 3 TB | 7200 rpm | backups | 42 °C |
-| sdq, sdr | WD WD10EARX / WD10EADS | 1 TB | — | backups | 33–34 °C |
-| sds, sdt | WD WD20EARX | 2 TB | — | backups | 32–34 °C |
+Bay map built 2026-12-04 with every drive pulled and photographed; bays numbered top-left to
+top-right in that order. `sdX` names reshuffle on every boot, so key on serial or by-path.
+
+| Bay | Serial (as the OS reports it) | Model | Pool | by-path |
+|-----|-------------------------------|-------|------|---------|
+| 1 | WD-WXA2D76FE6YR | WD WD40EFZZ (Red Plus) 4 TB — fitted 2026-12-04, replaced ZDH1E4YP | data raidz1-0 | `81:00.0` phy6 |
+| 2 | ZGY02D0Y | Seagate ST4000VN008 (IronWolf) 4 TB | data raidz1-1 | `81:00.0` phy7 |
+| 3 | ZGY02F55 | Seagate ST4000VN008 (IronWolf) 4 TB | data raidz1-0 | `81:00.0` phy5 |
+| 4 | ZTT3GTRA | Seagate ST4000DM004 (Barracuda, SMR) 4 TB | data raidz1-0 | `81:00.0` phy4 |
+| 5 | ZTT3GTDF | Seagate ST4000DM004 (Barracuda, SMR) 4 TB | data raidz1-2 | `83:00.0` phy2 |
+| 6 | ZTT3KHVQ | Seagate ST4000DM004 (Barracuda, SMR) 4 TB | data hot spare | `83:00.0` phy3 |
+| 7 | ZGY02DH4 | Seagate ST4000VN008 (IronWolf) 4 TB | data raidz1-2 | `83:00.0` phy1 |
+| 8 | ZGY02DK8 | Seagate ST4000VN008 (IronWolf) 4 TB | data raidz1-2 | `83:00.0` phy0 |
+| 9 | ZGY02CWV | Seagate ST4000VN008 (IronWolf) 4 TB | data raidz1-1 | `82:00.0` phy2 |
+| 10 | WD-WCC4EFSNCAC0 | WD WD40EFRX (Red) 4 TB | data raidz1-1 | `82:00.0` phy3 |
+| 11 | 10AA0237 | Sonnics 3 TB (label S/N TPPH23111401142) | backups | `82:00.0` phy1 |
+| 12 | WD-WCC4N0150556 | WD WD30EZRX (Green) 3 TB | backups | `82:00.0` phy0 |
+| 13 | WD-WCAZAF545185 | WD WD20EARX (Green) 2 TB | backups | `83:00.0` phy6 |
+| 14 | WD-WCAZAF316352 | WD WD20EARX (Green) 2 TB | backups | `83:00.0` phy7 |
+| 15 | WD-WCAV52825866 | WD WD10EADS (Green) 1 TB | backups | `83:00.0` phy5 |
+| 16 | WD-WMC0T0570420 | WD WD10EARX (Green) 1 TB | backups | `83:00.0` phy4 |
+| chassis | 2433E8BFCB09 | Crucial CT500BX500SSD1 500 GB | userstore | onboard `ata-1` |
+| chassis | 2435E989C068 | Crucial CT500BX500SSD1 500 GB | userstore | onboard `ata-2` |
+| chassis | P210MBBB241204007182 | Patriot P210 256 GB | boot-pool | onboard `ata-3` |
+| chassis | P210HHBB251201044495 | Patriot P210 256 GB — fitted 2026-12-04, replaced P210MBBB241204007241 | boot-pool | onboard `ata-4` |
+
+Each run of four bays is one SAS breakout cable, and within every group the order is phy +2, +3,
++1, +0: bays 1–4 = HBA `81:00.0` phy4–7, 5–8 = `83:00.0` phy0–3, 9–12 = `82:00.0` phy0–3,
+13–16 = `83:00.0` phy4–7. A failing disk can be located from its by-path alone.
+
+The Patriot SSDs and the Sonnics carry a different serial on the label from the one the drive
+reports, so match those by by-path rather than by reading the sticker.
 
 ### Pools
 
