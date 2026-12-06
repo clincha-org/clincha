@@ -21,8 +21,7 @@ Alertmanager, plus the one network alert that cannot come from Hawkfield at all.
 | `UniFiPoeBudgetHigh` | warning | PoE draw over 80% of the switch budget, for 30m |
 | `UniFiSwitchPortErrors` | warning | over 1 error/s on a port for 15m |
 | `UniFiWifiChannelUtilisationHigh` | warning | 5GHz channel over 75% utilised for 30m |
-| `UniFiGatewayMemoryExhaustionPredicted` | warning | gateway headroom projected to reach earlyoom's threshold within 48h, for 2h |
-| `UniFiGatewayMemoryCritical` | critical | gateway headroom already under earlyoom's threshold, for 15m |
+| `UniFiGatewayMemoryCritical` | critical | gateway headroom under 150 MiB (3h average), for 15m |
 
 Alerts carry `site` (`hawkfield` or `london`) and, where the metric has one, `name` — the device
 name rather than its MAC.
@@ -292,11 +291,14 @@ unpoller_device_port_sfp_rx_power   # for the 10G SFP+ ports
 
 Falling `sfp_rx_power` on a port that is throwing errors points at the optic or the fibre.
 
-### `UniFiGatewayMemoryExhaustionPredicted` / `UniFiGatewayMemoryCritical`
+### `UniFiGatewayMemoryCritical`
 
-A UDM idles at 83–86% memory used, so these two rules deliberately ignore utilisation and watch
+A UDM idles at 83–86% memory used, so this rule deliberately ignores utilisation and watches
 **headroom** — `installed - used`, which is MemAvailable, because unpoller reports `used` as
-`MemTotal - MemAvailable`. Both thresholds are `earlyoom`'s own `-M 256000` (kB), not a guess.
+`MemTotal - MemAvailable`. `earlyoom` kills at `-M 256000` (kB) available **and** swap under 10%;
+swap is not exported, so the threshold is 150 MiB, under the ~210 MiB floor of the 3h average since
+the 11.x firmware lowered the baseline in Nov 2026. The #480 leak is fixed by Network ≥ 11.0.96 with
+UniFi OS ≥ 6.0.16, so the predict_linear alert was removed; the per-process trend is in `mem_trend`.
 
 The failure this catches is #480: `unifi-core` leaks, `earlyoom` is configured to `--avoid`
 `unifi-core`, so when memory runs out it SIGTERMs the **UniFi Network application** instead.
@@ -321,12 +323,6 @@ ssh root@10.1.2.1 \
 # earlyoom's own verdict
 ssh root@10.1.2.1 'journalctl -u earlyoom --since -7d | tail -40'
 ```
-
-`UniFiGatewayMemoryExhaustionPredicted` stays silent until it has **20 hours** of history for a
-console, and fits the raw metrics rather than the recorded `gateway:unifi_memory_available_bytes:avg3h`.
-Both are deliberate: a `predict_linear` with only minutes of data extrapolates noise, which is
-exactly how this rule went pending on both consoles the moment it was deployed. Silence in the
-first day after a TSDB rebuild, or on a newly adopted console, is the rule working.
 
 **To recover:** `systemctl restart unifi-core` on the affected console. It reclaims the leak
 (~160 MB in the 2026-08-17 case), routing and WAN are unaffected, and unpoller reconnects on its

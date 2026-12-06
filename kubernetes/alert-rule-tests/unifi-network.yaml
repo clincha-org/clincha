@@ -326,63 +326,18 @@ tests:
         alertname: UniFiWifiChannelUtilisationHigh
         exp_alerts: []
       - eval_time: 45m
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts: []
-      - eval_time: 45m
         alertname: UniFiGatewayMemoryCritical
         exp_alerts: []
 
-  # The #480 leak, replayed. unifi-core took ~30 MB/day out of a console that
-  # idles with ~355 MB of headroom, so nothing is wrong at any single moment
-  # and the box is still four days from an earlyoom kill when this must fire.
-  - interval: 1m
-    name: unifi-core leaks the gateway toward an earlyoom kill
-    input_series:
-      - series: 'unpoller_device_memory_installed_bytes{site="hawkfield", name="Bristol", type="udm"}'
-        values: '2094592000+0x1800'
-      # 340 MB of headroom, falling 30 MB/day = 20833 bytes/min.
-      - series: 'unpoller_device_memory_used_bytes{site="hawkfield", name="Bristol", type="udm"}'
-        values: '1754592000+20833x1800'
-    alert_rule_test:
-      # Six hours in, headroom is still ~328 MB and 48h of lookahead does not
-      # reach the threshold yet.
-      - eval_time: 6h
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts: []
-      # Silent at 20h. The projection crossed the line around 16h, but the
-      # 20h-of-history guard only clears here, so the `for` starts now.
-      - eval_time: 20h
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts: []
-      # Fires at 22h, with ~313 MB still free and the earlyoom kill four days
-      # out. The 2026-08-17 incident got no warning at all.
-      - eval_time: 22h
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts:
-          - exp_labels:
-              severity: warning
-              site: hawkfield
-              name: Bristol
-            exp_annotations:
-              summary: 'projected to reach the earlyoom line within 48h — 244.3MiB headroom projected'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/unifi-network.md
-      # Nowhere near the line itself — the whole point is that the warning
-      # above fires while there is still plenty of memory left.
-      - eval_time: 24h
-        alertname: UniFiGatewayMemoryCritical
-        exp_alerts: []
-
-  # 256000 kB is where earlyoom starts killing, and it is told to spare
-  # unifi-core, so the process that gets SIGTERM is the Network application.
+  # Below 150 MiB the 3h-average headroom is well under anything seen on the
+  # 11.x firmware, so swap is likely draining toward an earlyoom kill.
   - interval: 1m
     name: gateway headroom reaches the earlyoom threshold
     input_series:
       - series: 'unpoller_device_memory_installed_bytes{site="london", name="London", type="udm"}'
         values: '2094592000+0x60'
-      # 200 MB of headroom: under earlyoom's 250 MiB, still alive because swap
-      # has not drained past 10% yet.
       - series: 'unpoller_device_memory_used_bytes{site="london", name="London", type="udm"}'
-        values: '1894592000+0x60'
+        values: '1944592000+0x60'
     alert_rule_test:
       - eval_time: 10m
         alertname: UniFiGatewayMemoryCritical
@@ -395,30 +350,5 @@ tests:
               site: london
               name: London
             exp_annotations:
-              summary: 'only 190.7MiB free — earlyoom kills the Network app once swap drains'
+              summary: 'only 143.1MiB free — earlyoom kills the Network app once swap drains'
               runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/unifi-network.md
-
-  # Regression test for the bug this rule shipped with. The predicted rule
-  # originally fit predict_linear over a recorded series, which only exists
-  # from the moment it is first evaluated: on rollout it had four samples,
-  # extrapolated them 48h, projected -1070 MB against 361 MB of real headroom
-  # and went pending on both consoles. Two hours from a false page.
-  #
-  # Ten hours of history and a steep slope is exactly that shape. It must say
-  # nothing rather than guess.
-  - interval: 1m
-    name: a short history must not be extrapolated
-    input_series:
-      - series: 'unpoller_device_memory_installed_bytes{site="hawkfield", name="Bristol", type="udm"}'
-        values: '2094592000+0x600'
-      # 340 MB falling 300 MB/day — ten times the real leak. Without the
-      # history guard this fires; the box is nowhere near trouble.
-      - series: 'unpoller_device_memory_used_bytes{site="hawkfield", name="Bristol", type="udm"}'
-        values: '1754592000+208333x600'
-    alert_rule_test:
-      - eval_time: 5h
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts: []
-      - eval_time: 10h
-        alertname: UniFiGatewayMemoryExhaustionPredicted
-        exp_alerts: []
