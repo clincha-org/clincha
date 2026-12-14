@@ -36,6 +36,11 @@
       "enabled": false
     },
     {
+      "description": "ghcr.io publishes no release timestamps, so minimumReleaseAge held every unpoller update pending forever",
+      "matchPackageNames": ["ghcr.io/unpoller/unpoller"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       "description": "Routine bumps merge themselves once CI is green and the release is 3 days old; majors are left for review",
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "automerge": true
