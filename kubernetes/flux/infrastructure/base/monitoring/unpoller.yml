@@ -28,7 +28,7 @@ spec:
         fsGroup: 65534
       containers:
         - name: unpoller
-          image: ghcr.io/unpoller/unpoller:v5.13.6
+          image: ghcr.io/unpoller/unpoller:v5.13.7
           args: ["--config", "/etc/unpoller/up.conf"]
           ports:
             - name: metrics
