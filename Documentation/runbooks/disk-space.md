@@ -38,4 +38,17 @@ du -xh --max-depth=2 /usr/lib/modules /var/cache /var/log | sort -rh | head
 - **ISOs and templates** in `/var/lib/vz/template`.
 - **Journal.** `journalctl --vacuum-size=200M`.
 
+## Kubernetes nodes
+
+Container images are the usual culprit. On hawkfield, kubelet removes unused images from 70% down
+to 60%, and any image unused for 14 days. An alert here means that cleanup is not keeping up. The
+settings are vars on the Kubespray import in `Ansible/kubernetes.yml`; `group_vars` do not reach
+that import.
+
+```bash
+kubectl get --raw /api/v1/nodes/<node>/proxy/configz | jq '.kubeletconfig | with_entries(select(.key | test("^image")))'
+sudo du -xh --max-depth=1 /var/lib | sort -rh | head
+sudo crictl rmi --prune
+```
+
 After freeing space, `systemctl restart alloy` if metrics did not resume on their own.

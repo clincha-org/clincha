@@ -81,6 +81,11 @@
     kube_version: "1.33.5"
     cluster_name: "hawkfield"
     dns_domain: "hawkfield.clinch-home.com"
+    # Below the 80% HostDiskUsageHigh threshold, so cleanup runs before the alert.
+    kubelet_image_gc_high_threshold: 70
+    kubelet_image_gc_low_threshold: 60
+    kubelet_config_extra_args:
+      imageMaximumGCAge: "336h"
 
 - name: "Configure kubernetes user"
   hosts: kube_control_plane
