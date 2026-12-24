@@ -53,7 +53,7 @@ spec:
               cpu: 2
               memory: 4G
             requests:
-              cpu: 1
+              cpu: 100m
               memory: 1G
           securityContext:
             allowPrivilegeEscalation: false

@@ -50,7 +50,7 @@ spec:
             failureThreshold: 5
           resources:
             requests:
-              cpu: "1"
+              cpu: "100m"
               memory: "4Gi"
             limits:
               # Twice the request, ~20x the observed working set. A cap this
