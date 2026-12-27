@@ -26,7 +26,7 @@ spec:
         runAsUser: 3036
         runAsGroup: 3036
         fsGroup: 3036
-      # The 0.18.1 entrypoint and supervisord need root, which the NFS export squashes, so each process gets its own container.
+      # The 0.18.1 entrypoint and supervisord need root, which NFS squashes, so each process gets its own container.
       initContainers:
         - name: postgres
           image: postgres:18.7-alpine3.24@sha256:35e905948140421ac0f2eb620a4c387d3d9de12d20e6654f14917dbd2851e0df
@@ -100,7 +100,8 @@ spec:
             - -c
             - |
               set -eu
-              [ -s /data/.jwt_secret ] || (umask 077 && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /data/.jwt_secret)
+              [ -s /data/.jwt_secret ] ||
+                (umask 077 && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /data/.jwt_secret)
               JWT_SECRET=$(cat /data/.jwt_secret) exec node dist/src/main
           ports:
             - containerPort: 3001
