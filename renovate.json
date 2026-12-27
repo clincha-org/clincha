@@ -76,6 +76,11 @@
       "description": "CI only plans, so a provider bump that changes real infra at apply time gets read first",
       "matchManagers": ["terraform"],
       "automerge": false
+    },
+    {
+      "description": "Anchor migrates its database on start and cannot be downgraded, so back up and merge by hand",
+      "matchPackageNames": ["ghcr.io/zhfahim/anchor"],
+      "automerge": false
     }
   ]
 }
