@@ -102,6 +102,10 @@ spec:
               set -eu
               [ -s /data/.jwt_secret ] || (umask 077 && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /data/.jwt_secret)
               JWT_SECRET=$(cat /data/.jwt_secret) exec node dist/src/main
+          ports:
+            - containerPort: 3001
+              name: api
+              protocol: TCP
           env:
             - name: DATABASE_URL
               value: postgresql://anchor@127.0.0.1:5432/anchor
