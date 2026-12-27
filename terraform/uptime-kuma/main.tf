@@ -24,6 +24,7 @@ locals {
       url = "https://audiobookshelf.clinch-home.com/healthcheck"
     }
     shelfmark = { url = "https://shelfmark.clinch-home.com/api/health" }
+    anchor    = { url = "https://anchor.clinch-home.com/api/health" }
     tautulli = {
       # Root 303s to the login flow; /status is an unauthenticated health payload.
       url = "https://tautulli.clinch-home.com/status"

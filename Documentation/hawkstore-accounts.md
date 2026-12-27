@@ -48,6 +48,7 @@ almost every GID in 3003–3022 was also a *different* account's UID; that is ho
 | audiobookshelf | 3031 | media | 3011 | `/mnt/userstore/audiobookshelf` |
 | shelfmark | 3032 | media | 3011 | `/mnt/userstore/shelfmark` |
 | learn | 3033 | learn | 3033 | `/mnt/userstore/learn` (NFS share 50, snapshot task 38) |
+| anchor | 3036 | anchor | 3036 | `/mnt/userstore/anchor` (NFS share 53, snapshot task 40) |
 
 Shared/auxiliary groups: `media(3011)`, `printing(3023)` (clincha, hawkprint — owns
 `/mnt/userstore/scans`), `family(3024)` (clincha, cclinch, asta).
