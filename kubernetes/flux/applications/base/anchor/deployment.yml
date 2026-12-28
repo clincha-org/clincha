@@ -29,7 +29,7 @@ spec:
       # The 0.18.1 entrypoint and supervisord need root, which NFS squashes, so each process gets its own container.
       initContainers:
         - name: postgres
-          image: postgres:18.7-alpine3.24@sha256:35e905948140421ac0f2eb620a4c387d3d9de12d20e6654f14917dbd2851e0df
+          image: postgres:19.0-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4
           restartPolicy: Always
           args: ["-c", "listen_addresses=127.0.0.1"]
           env:
