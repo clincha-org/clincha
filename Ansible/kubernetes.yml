@@ -7,54 +7,7 @@
     - role: sudoers
     - role: base
 
-- name: Apply Kubernetes secondary disk configuration
-  hosts: kube_node
-  become: true
-  vars:
-    disks:
-      - device: "/dev/vdb"
-        vg: "fast"
-        lv: "fast"
-        mountpoint: "/mnt/fast"
-  tasks:
-    - name: Create partition
-      community.general.parted:
-        device: "{{ item.device }}"
-        number: 1
-        flags:
-          - "lvm"
-        label: gpt
-        state: present
-      loop: "{{ disks }}"
-
-    - name: Create the volume group
-      community.general.lvg:
-        vg: "{{ item.vg }}"
-        pvs: "{{ item.device }}1" # /dev/sdx1
-      loop: "{{ disks }}"
-
-    - name: Create the logical volume
-      community.general.lvol:
-        vg: "{{ item.vg }}"
-        lv: "{{ item.lv }}"
-        size: "100%VG"
-      loop: "{{ disks }}"
-
-    - name: Format the filesystem
-      community.general.filesystem:
-        fstype: xfs
-        dev: "/dev/{{ item.vg }}/{{ item.lv }}"
-      loop: "{{ disks }}"
-
-    - name: Mount the disks
-      ansible.posix.mount:
-        path: "{{ item.mountpoint }}"
-        src: "/dev/{{ item.vg }}/{{ item.lv }}"
-        fstype: xfs
-        state: mounted
-      loop: "{{ disks }}"
-
-- name: "Setup servers for Longhorn"
+- name: "Prepare Kubernetes nodes"
   hosts: kube_node
   become: true
   tasks:

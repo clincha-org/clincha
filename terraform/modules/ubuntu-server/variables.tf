@@ -74,7 +74,7 @@ variable "data_boot_storage" {
   type        = string
 }
 variable "data_disk_size" {
-  description = "The size of the data disk"
+  description = "The size of the data disk; null means no data disk"
   default     = "100G"
   type        = string
 }
