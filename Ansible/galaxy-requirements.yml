@@ -11,7 +11,7 @@ collections:
 
   - name: "https://github.com/ansible-collections/ansible.posix"
     type: git
-    version: "2.1.0"
+    version: "2.2.2"
 
   - name: "https://github.com/ansible-collections/community.docker"
     type: git
