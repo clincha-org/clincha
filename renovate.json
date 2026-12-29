@@ -6,6 +6,7 @@
     "flux",
     "github-actions",
     "pip_requirements",
+    "ansible-galaxy",
     "terraform"
   ],
   "kubernetes": {
@@ -13,6 +14,9 @@
   },
   "flux": {
     "managerFilePatterns": ["/^kubernetes/flux/.+\\.ya?ml$/"]
+  },
+  "ansible-galaxy": {
+    "managerFilePatterns": ["/^Ansible/galaxy-requirements\\.yml$/"]
   },
   "dependencyDashboard": false,
   "minimumReleaseAge": "3 days",
@@ -76,6 +80,22 @@
       "description": "CI only plans, so a provider bump that changes real infra at apply time gets read first",
       "matchManagers": ["terraform"],
       "automerge": false
+    },
+    {
+      "description": "The manager hands github-tags a full clone URL, which only git-tags can look up",
+      "matchManagers": ["ansible-galaxy"],
+      "overrideDatasource": "git-tags"
+    },
+    {
+      "description": "CI only lints and a merge deploys to the hosts, so a collection bump gets read first",
+      "matchManagers": ["ansible-galaxy"],
+      "automerge": false
+    },
+    {
+      "description": "Kubespray is upgraded by hand, one minor at a time: see Documentation/runbooks/kubernetes-upgrade.md",
+      "matchManagers": ["ansible-galaxy"],
+      "matchDepNames": ["github.com/kubernetes-sigs/kubespray"],
+      "enabled": false
     },
     {
       "description": "Anchor migrates its database on start and cannot be downgraded, so back up and merge by hand",
