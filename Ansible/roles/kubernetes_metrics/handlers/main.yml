@@ -1,0 +1,6 @@
+---
+- name: Refresh Kubernetes node metrics
+  ansible.builtin.systemd_service:
+    name: kubernetes-metrics.service
+    state: started
+    daemon_reload: true

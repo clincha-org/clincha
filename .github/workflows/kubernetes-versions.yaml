@@ -1,0 +1,50 @@
+name: Kubernetes version check
+permissions:
+  contents: read
+  issues: write
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+concurrency:
+  group: kubernetes-version-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: Kubernetes is behind its update targets
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Compare versions
+        id: compare
+        run: |
+          code=0
+          python3 .github/scripts/kubernetes_versions.py > report.md || code=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 0 ] || [ "$code" = 2 ] || exit "$code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      # pipeline/blocked keeps the automated triage agents off it.
+      - name: Open, update or close the issue
+        env:
+          CODE: ${{ steps.compare.outputs.code }}
+        run: |
+          issue=$(gh issue list --state open --limit 200 --json number,title,author \
+            --jq 'map(select(.title == env.TITLE and .author.is_bot))[0].number // empty')
+          if [ "$CODE" = 2 ] && [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file report.md
+          elif [ "$CODE" = 2 ]; then
+            gh issue create --title "$TITLE" --body-file report.md --label pipeline/blocked
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Back within target."
+          fi

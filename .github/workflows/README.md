@@ -58,17 +58,19 @@ These run when changes are pushed to `master` (i.e. a PR is merged).
 |----------|------|----------|-------|-------------|
 | **Update Proxmox** | `ansible-update-proxmox.yaml` | Daily 03:00 UTC, manual | Hawkfield, London (parallel) | Runs `update-proxmox.yml` — apt upgrades on Proxmox hosts (independent per site) |
 | **Restart UniFi controllers** | `ansible-restart-unifi.yaml` | Weekly Sunday 04:30 UTC, manual | Bristol, then London | Runs `restart-unifi.yml` — restarts `unifi-core` on both UDMs to reset its memory leak (#480). Routing and WAN stay up |
+| **Kubernetes version check** | `kubernetes-versions.yaml` | Weekly Monday 07:23 UTC, manual | Hawkfield | Compares the running and pinned Kubernetes versions with Kubespray and support end dates. Opens, updates or closes one issue |
 | **Renovate** | `renovate.yaml` | Daily 06:00 UTC, manual | N/A | Proposes dependency updates as PRs across images, Helm charts, pip, github-actions and terraform |
 
 Renovate is configured by `/renovate.json` at the repo root and owns every ecosystem
 in the repo: container images and Helm charts under `kubernetes/flux/`, plus pip
-(`Ansible/requirements.txt`), github-actions and terraform. Dependabot used to own
+(`Ansible/requirements.txt`), Ansible collections, github-actions and terraform. Dependabot used to own
 the latter three and was removed once Renovate took them over.
 
 Minor, patch and digest bumps auto-merge once CI is green and the release is three
 days old; majors are left for review. Terraform is excluded from auto-merge because
 CI only plans, so a provider bump that changes real infrastructure at apply time
-gets read first. Merging a Renovate PR deploys it — Flux reconciles within 1–2
+gets read first, and so are Ansible collections and Kubespray, which gets a PR but is
+upgraded by hand. Merging a Renovate PR deploys it — Flux reconciles within 1–2
 minutes.
 
 Renovate pushes with a PAT rather than `GITHUB_TOKEN`, so its PRs trigger workflows

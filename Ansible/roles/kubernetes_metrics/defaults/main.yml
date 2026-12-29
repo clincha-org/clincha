@@ -1,0 +1,2 @@
+---
+kubernetes_metrics_dir: "/var/lib/node_exporter/textfile"
