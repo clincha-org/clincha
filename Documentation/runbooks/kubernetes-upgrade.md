@@ -9,8 +9,8 @@ format moves forward only, so the way back is a [snapshot restore](etcd-backup.m
 
 ## Prepare
 
-1. Pick the Kubespray release that supports the next Kubernetes minor and read its release notes.
-2. In one branch, change `version` in `Ansible/galaxy-requirements.yml`, `kube_version` in
+1. Renovate opens a PR for each new Kubespray minor. Take the lowest one and read its release notes.
+2. On that branch, change `version` in `Ansible/galaxy-requirements.yml`, `kube_version` in
    `Ansible/inventory/group_vars/hawkfield.yml`, and `Ansible/requirements-kubespray.txt` to match
    the release's own `requirements.txt`.
 3. Check for removed APIs:

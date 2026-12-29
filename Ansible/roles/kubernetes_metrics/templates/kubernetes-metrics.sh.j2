@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+
+metrics={{ kubernetes_metrics_dir }}/kubernetes_node.prom
+
+expiry() {
+    end=$(openssl x509 -noout -enddate)
+    echo "kubernetes_certificate_expiry_timestamp_seconds{certificate=\"$1\"} $(date -d "${end#notAfter=}" +%s)"
+}
+
+{
+    echo '# HELP kubernetes_certificate_expiry_timestamp_seconds When this certificate expires.'
+    echo '# TYPE kubernetes_certificate_expiry_timestamp_seconds gauge'
+    for cert in /etc/kubernetes/ssl/*.crt; do
+        expiry "$(basename "$cert")" < "$cert"
+    done
+    for conf in admin controller-manager scheduler; do
+        awk '/client-certificate-data:/ {print $2}' "/etc/kubernetes/$conf.conf" | base64 -d | expiry "$conf.conf"
+    done
+    expiry kubelet-client < /var/lib/kubelet/pki/kubelet-client-current.pem
+
+    echo '# HELP kubernetes_node_reboot_required Whether an installed update is waiting on a reboot.'
+    echo '# TYPE kubernetes_node_reboot_required gauge'
+    if [ -e /run/reboot-required ]; then required=1; else required=0; fi
+    echo "kubernetes_node_reboot_required $required"
+} > "$metrics.tmp"
+chmod 0644 "$metrics.tmp"
+mv "$metrics.tmp" "$metrics"

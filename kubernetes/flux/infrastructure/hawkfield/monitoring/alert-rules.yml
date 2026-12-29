@@ -445,3 +445,52 @@ groups:
         annotations:
           summary: '{{ $labels.instance }} is not reporting any etcd backups'
           runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/etcd-backup.md
+
+  - name: kubernetes-upkeep
+    rules:
+      - alert: KubernetesCertificateExpiring
+        expr: kubernetes_certificate_expiry_timestamp_seconds - time() < 60 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.certificate }} on {{ $labels.instance }} expires in {{ $value | humanizeDuration }}'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetescertificateexpiring
+
+      # An upgrade mixes versions for an hour or so.
+      - alert: KubernetesVersionsMixed
+        expr: count(count by (kubelet_version) (kube_node_info)) > 1
+        for: 1d
+        labels:
+          severity: warning
+        annotations:
+          summary: 'nodes have run {{ $value }} different Kubernetes versions for over a day'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesversionsmixed
+
+      # The offset stops a node with less than 14 days of history from matching.
+      - alert: KubernetesNodeRebootOverdue
+        expr: |
+          min_over_time(kubernetes_node_reboot_required[14d]) == 1
+          and kubernetes_node_reboot_required offset 14d == 1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.instance }} has needed a reboot for over 14 days'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesnoderebootoverdue
+
+      # Covers a node that never got the exporter and one where it stopped.
+      - alert: KubernetesNodeMetricsStale
+        expr: |
+          count by (instance) (
+            label_replace(kube_node_role{role="control-plane"}, "instance", "$1", "node", "(.+)")
+          )
+          unless on (instance) (
+            time() - node_textfile_mtime_seconds{file=~".*/kubernetes_node.prom"} < 3 * 3600
+          )
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.instance }} has stopped reporting certificate expiry and pending reboots'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesnodemetricsstale

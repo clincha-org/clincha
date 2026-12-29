@@ -1,0 +1,6 @@
+---
+- name: Export Kubernetes node metrics
+  hosts: kube_control_plane
+  become: true
+  roles:
+    - role: kubernetes_metrics

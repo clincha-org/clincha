@@ -1,0 +1,36 @@
+---
+- name: Create the metrics directory
+  ansible.builtin.file:
+    path: "{{ kubernetes_metrics_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the metrics script
+  ansible.builtin.template:
+    src: kubernetes-metrics.sh.j2
+    dest: /usr/local/sbin/kubernetes-metrics
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Refresh Kubernetes node metrics
+
+- name: Install the systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - kubernetes-metrics.service
+    - kubernetes-metrics.timer
+  notify: Refresh Kubernetes node metrics
+
+- name: Enable the metrics timer
+  ansible.builtin.systemd_service:
+    name: kubernetes-metrics.timer
+    enabled: true
+    state: started
+    daemon_reload: true

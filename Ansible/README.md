@@ -84,6 +84,9 @@ ansible-playbook etcd-backup.yml -i inventory/hawkfield.proxmox.yml --vault-pass
 
 MAKE SURE KUBERNETES VERSION IS SUPPORTED BY KUBESPRAY! CHECK THE RELEASE NOTES!
 
+Certificate expiry and pending reboots are exported by `kubernetes-metrics.yml`; the alerts are
+covered in the [upkeep runbook](../Documentation/runbooks/kubernetes-upkeep.md).
+
 To upgrade Kubernetes, follow the [upgrade runbook](../Documentation/runbooks/kubernetes-upgrade.md).
 
 ## Workstation monitoring

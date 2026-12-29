@@ -21,10 +21,10 @@ collections:
     type: git
     version: "6.2.0"
 
+  # Never skip a minor version. Update requirements-kubespray.txt and kube_version
+  # with it: see Documentation/runbooks/kubernetes-upgrade.md
   - name: "https://github.com/kubernetes-sigs/kubespray"
     type: git
-    # Never skip a minor version. Update requirements-kubespray.txt and kube_version
-    # with it: see Documentation/runbooks/kubernetes-upgrade.md
     version: v2.32.0
 
   - name: "https://github.com/ansible-collections/ansible.netcommon"

@@ -87,14 +87,27 @@
       "overrideDatasource": "git-tags"
     },
     {
+      "description": "Git tags carry no release timestamps either, so these would stay pending forever",
+      "matchManagers": ["ansible-galaxy"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       "description": "CI only lints and a merge deploys to the hosts, so a collection bump gets read first",
       "matchManagers": ["ansible-galaxy"],
       "automerge": false
     },
     {
-      "description": "Kubespray is upgraded by hand, one minor at a time: see Documentation/runbooks/kubernetes-upgrade.md",
+      "description": "One PR per Kubespray minor, because minors cannot be skipped",
       "matchManagers": ["ansible-galaxy"],
       "matchDepNames": ["github.com/kubernetes-sigs/kubespray"],
+      "separateMultipleMinor": true,
+      "prBodyNotes": [
+        "**Merging this does not upgrade the cluster.** Follow the [upgrade runbook](https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upgrade.md), and add the matching `kube_version` and `requirements-kubespray.txt` changes to this PR first."
+      ]
+    },
+    {
+      "description": "Copied from the pinned Kubespray release, so it only changes along with it",
+      "matchFileNames": ["Ansible/requirements-kubespray.txt"],
       "enabled": false
     },
     {

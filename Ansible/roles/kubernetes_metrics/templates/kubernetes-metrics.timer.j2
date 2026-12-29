@@ -1,0 +1,10 @@
+[Unit]
+Description=Export certificate expiry and pending reboots every hour
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
