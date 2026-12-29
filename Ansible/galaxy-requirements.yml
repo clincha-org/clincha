@@ -29,7 +29,7 @@ collections:
 
   - name: "https://github.com/ansible-collections/ansible.netcommon"
     type: git
-    version: "v8.1.0"
+    version: "v8.8.1"
 
   - name: "https://github.com/ansible-collections/amazon.aws"
     type: git
