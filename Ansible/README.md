@@ -63,6 +63,12 @@ ssh-add ~/.ssh/ansible
 ansible-playbook kubernetes.yml -i inventory/hawkfield.proxmox.yml --vault-password-file vault --become
 ```
 
+To apply only the etcd backup job, which `kubernetes.yml` also includes:
+
+```bash
+ansible-playbook etcd-backup.yml -i inventory/hawkfield.proxmox.yml --vault-password-file vault
+```
+
 ## Proxmox hosts
 
 - Connect to the proxmox host as root and install sudo.

@@ -1,0 +1,11 @@
+[Unit]
+Description=Snapshot etcd to hawkstore
+RequiresMountsFor={{ etcd_backup_mountpoint }}
+After=etcd.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/etcd.env
+ExecStart=/usr/local/sbin/etcd-backup
+UMask=0077
+TimeoutStartSec=10min

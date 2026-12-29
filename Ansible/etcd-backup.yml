@@ -1,0 +1,6 @@
+---
+- name: Back up etcd to hawkstore
+  hosts: etcd
+  become: true
+  roles:
+    - role: etcd_backup

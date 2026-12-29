@@ -1,0 +1,6 @@
+---
+etcd_backup_server: "10.1.2.10"
+etcd_backup_export: "/mnt/userstore/etcd-backup"
+etcd_backup_mountpoint: "/mnt/etcd"
+etcd_backup_retention_days: 14
+etcd_backup_metrics_dir: "/var/lib/node_exporter/textfile"

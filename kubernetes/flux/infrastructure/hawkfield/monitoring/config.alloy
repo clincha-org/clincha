@@ -22,6 +22,9 @@ prometheus.exporter.unix "host" {
     netdev {
         device_exclude = "^(veth.*|cali.*|vxlan\\.calico|kube-ipvs0|nodelocaldns|dummy.*|lxc.*|tap.*|[a-f0-9]{15})$"
     }
+    textfile {
+        directory = "/host/root/var/lib/node_exporter/textfile"
+    }
 }
 
 prometheus.scrape "host" {

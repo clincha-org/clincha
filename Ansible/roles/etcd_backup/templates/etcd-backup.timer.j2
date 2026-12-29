@@ -1,0 +1,10 @@
+[Unit]
+Description=Snapshot etcd every 6 hours
+
+[Timer]
+# Each member is offset by 2 hours, so the cluster gets a snapshot every 2 hours.
+OnCalendar=*-*-* {{ '%02d' | format((groups['etcd'] | sort).index(inventory_hostname) * 2 % 6) }}/6:17:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
