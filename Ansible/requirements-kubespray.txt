@@ -1,0 +1,11 @@
+# For kubernetes.yml and kubernetes-upgrade.yml. Kubespray v2.32 needs ansible-core 2.19.
+# Keep in step with requirements.txt in the pinned Kubespray release.
+ansible==12.3.0
+bcrypt<6
+cryptography==50.0.1
+jmespath==1.1.0
+netaddr==1.3.0
+passlib==1.7.4
+distlib==0.4.5
+requests==2.34.2 # Proxmox dynamic inventory
+boto3 # kubeconfig upload to RustFS

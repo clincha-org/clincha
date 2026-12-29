@@ -1,0 +1,32 @@
+---
+# For kubernetes-upgrade.yml. Kubespray names etcd members by host order, so keep this order:
+# the live members are etcd1 = hawk-1, etcd2 = hawk-3, etcd3 = hawk-2.
+all:
+  children:
+    hawkfield:
+      hosts:
+        k8s-hawk-1:
+          ansible_host: 10.1.2.101
+        k8s-hawk-3:
+          ansible_host: 10.1.2.103
+        k8s-hawk-2:
+          ansible_host: 10.1.2.102
+    kube_control_plane:
+      hosts:
+        k8s-hawk-1:
+        k8s-hawk-3:
+        k8s-hawk-2:
+    etcd:
+      hosts:
+        k8s-hawk-1:
+        k8s-hawk-3:
+        k8s-hawk-2:
+    kube_node:
+      hosts:
+        k8s-hawk-1:
+        k8s-hawk-3:
+        k8s-hawk-2:
+    k8s_cluster:
+      children:
+        kube_control_plane:
+        kube_node:

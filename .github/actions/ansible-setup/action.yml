@@ -2,6 +2,10 @@ name: Ansible setup
 description: >-
   Set up Python and Ansible, optionally writing vault password and SSH key.
 inputs:
+  requirements:
+    description: Python requirements file, relative to Ansible/.
+    required: false
+    default: requirements.txt
   vault-password:
     description: Ansible vault password. When set, written to Ansible/vault.
     required: false
@@ -21,7 +25,7 @@ runs:
       working-directory: Ansible
       shell: bash
       run: |
-        pip install -r requirements.txt
+        pip install -r "${{ inputs.requirements }}"
 
     - name: Install Ansible collections
       working-directory: Ansible
