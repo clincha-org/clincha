@@ -1,0 +1,10 @@
+[Unit]
+Description=etcd snapshots on hawkstore
+StopWhenUnneeded=true
+
+[Mount]
+What={{ etcd_backup_server }}:{{ etcd_backup_export }}
+Where={{ etcd_backup_mountpoint }}
+Type=nfs
+Options=nfsvers=4.2,soft,timeo=100,retrans=3,nosuid,nodev,noexec
+TimeoutSec=60

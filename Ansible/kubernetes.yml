@@ -40,6 +40,9 @@
     kubelet_config_extra_args:
       imageMaximumGCAge: "336h"
 
+- name: "Back up etcd"
+  ansible.builtin.import_playbook: etcd-backup.yml
+
 - name: "Configure kubernetes user"
   hosts: kube_control_plane
   tasks:

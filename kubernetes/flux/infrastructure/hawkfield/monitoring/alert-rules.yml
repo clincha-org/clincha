@@ -418,3 +418,30 @@ groups:
         annotations:
           summary: 'clincha-laptop has sent no metrics for 10 days — power it on for updates'
           runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/laptop-not-seen.md
+
+  # Each control-plane node saves a snapshot every 6h, offset from the others.
+  - name: etcd-backup
+    rules:
+      # Two missed runs plus an hour.
+      - alert: EtcdBackupStale
+        expr: time() - etcd_backup_last_success_timestamp_seconds > 13 * 3600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.instance }} last backed up etcd {{ $value | humanizeDuration }} ago'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/etcd-backup.md
+
+      # Catches a rebuilt node that never got the backup job.
+      - alert: EtcdBackupNotReporting
+        expr: |
+          count by (instance) (
+            label_replace(kube_node_role{role="control-plane"}, "instance", "$1", "node", "(.+)")
+          )
+          unless on (instance) etcd_backup_last_success_timestamp_seconds
+        for: 7h
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.instance }} is not reporting any etcd backups'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/etcd-backup.md

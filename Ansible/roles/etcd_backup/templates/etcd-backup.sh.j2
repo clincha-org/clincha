@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+dir={{ etcd_backup_mountpoint }}/$(hostname)
+file=$dir/etcd-$(date -u +%Y%m%dT%H%M%SZ).db
+metrics={{ etcd_backup_metrics_dir }}/etcd_backup.prom
+
+mkdir -p "$dir"
+etcdctl snapshot save "$file"
+etcdutl snapshot status "$file" --write-out=json
+
+find "$dir" -name 'etcd-*.db*' -mtime +{{ etcd_backup_retention_days }} -delete
+
+cat > "$metrics.tmp" <<METRICS
+# HELP etcd_backup_last_success_timestamp_seconds When this node last saved a verified etcd snapshot.
+# TYPE etcd_backup_last_success_timestamp_seconds gauge
+etcd_backup_last_success_timestamp_seconds $(date +%s)
+# HELP etcd_backup_size_bytes Size of that snapshot.
+# TYPE etcd_backup_size_bytes gauge
+etcd_backup_size_bytes $(stat -c %s "$file")
+METRICS
+chmod 0644 "$metrics.tmp"
+mv "$metrics.tmp" "$metrics"

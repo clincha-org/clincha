@@ -1,0 +1,46 @@
+---
+- name: Install the NFS client
+  ansible.builtin.apt:
+    name: nfs-common
+    state: present
+
+- name: Create the metrics directory
+  ansible.builtin.file:
+    path: "{{ etcd_backup_metrics_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install the backup script
+  ansible.builtin.template:
+    src: etcd-backup.sh.j2
+    dest: /usr/local/sbin/etcd-backup
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Install the systemd units
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/etc/systemd/system/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - src: etcd-backup.mount.j2
+      dest: "{{ etcd_backup_mountpoint | regex_replace('^/', '') | replace('/', '-') }}.mount"
+    - src: etcd-backup.service.j2
+      dest: etcd-backup.service
+    - src: etcd-backup.timer.j2
+      dest: etcd-backup.timer
+  loop_control:
+    label: "{{ item.dest }}"
+  notify: Restart etcd backup timer
+
+- name: Enable the backup timer
+  ansible.builtin.systemd_service:
+    name: etcd-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true

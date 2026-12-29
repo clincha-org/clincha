@@ -1,0 +1,52 @@
+---
+rule_files:
+  - ../flux/infrastructure/hawkfield/monitoring/alert-rules.yml
+
+evaluation_interval: 5m
+
+tests:
+  - interval: 5m
+    name: one node stops backing up
+    input_series:
+      - series: 'etcd_backup_last_success_timestamp_seconds{job="integrations/unix", instance="k8s-hawk-1"}'
+        values: '0x240'
+      - series: 'etcd_backup_last_success_timestamp_seconds{job="integrations/unix", instance="k8s-hawk-2"}'
+        values: '0x71 21600x71 43200x71 64800x71'
+    alert_rule_test:
+      # One missed run is not enough.
+      - eval_time: 12h30m
+        alertname: EtcdBackupStale
+        exp_alerts: []
+      - eval_time: 14h
+        alertname: EtcdBackupStale
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: integrations/unix
+              instance: k8s-hawk-1
+            exp_annotations:
+              summary: 'k8s-hawk-1 last backed up etcd 14h 0m 0s ago'
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/etcd-backup.md
+
+  - interval: 5m
+    name: rebuilt node never reports a backup
+    input_series:
+      - series: 'kube_node_role{node="k8s-hawk-1", role="control-plane", instance="10.0.0.1:8080"}'
+        values: '1x240'
+      - series: 'kube_node_role{node="k8s-hawk-2", role="control-plane", instance="10.0.0.1:8080"}'
+        values: '1x240'
+      - series: 'etcd_backup_last_success_timestamp_seconds{job="integrations/unix", instance="k8s-hawk-1"}'
+        values: '0x240'
+    alert_rule_test:
+      - eval_time: 6h
+        alertname: EtcdBackupNotReporting
+        exp_alerts: []
+      - eval_time: 8h
+        alertname: EtcdBackupNotReporting
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              instance: k8s-hawk-2
+            exp_annotations:
+              summary: 'k8s-hawk-2 is not reporting any etcd backups'
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/etcd-backup.md
