@@ -24,7 +24,7 @@ tests:
               certificate: apiserver.crt
             exp_annotations:
               summary: 'apiserver.crt on k8s-hawk-1 expires in 59d 0h 0m 0s'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetescertificateexpiring
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
 
   - interval: 1h
     name: one node left behind by an upgrade
@@ -44,7 +44,7 @@ tests:
               severity: warning
             exp_annotations:
               summary: 'nodes have run 2 different Kubernetes versions for over a day'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesversionsmixed
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
 
   - interval: 1h
     name: reboot ignored on one node, done on the other
@@ -65,7 +65,7 @@ tests:
               instance: k8s-hawk-1
             exp_annotations:
               summary: 'k8s-hawk-1 has needed a reboot for over 14 days'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesnoderebootoverdue
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
 
   - interval: 1h
     name: exporter healthy, stopped, and never installed
@@ -89,10 +89,10 @@ tests:
               instance: k8s-hawk-2
             exp_annotations:
               summary: 'k8s-hawk-2 has stopped reporting certificate expiry and pending reboots'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesnodemetricsstale
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
           - exp_labels:
               severity: warning
               instance: k8s-hawk-3
             exp_annotations:
               summary: 'k8s-hawk-3 has stopped reporting certificate expiry and pending reboots'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md#kubernetesnodemetricsstale
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
