@@ -46,9 +46,9 @@ Everything is deployed as code: Packer builds VM templates, Terraform provisions
 | | Hawkfield (Bristol) | London |
 |---|---|---|
 | **Proxmox hosts** | hawk01, hawk02, hawk03 | lon01 |
-| **K8s nodes** | 3x 10-core, 64GB (10.1.2.101–103) | 3x 4-core, 4GB (10.2.0.101–103) |
+| **K8s nodes** | 3x 10-core, 32GB (10.1.2.101–103) | 3x 4-core, 4GB (10.2.0.101–103) |
 | **Ingress** | nginx-ingress | Traefik |
-| **Infrastructure** | MetalLB, Longhorn, Cert-Manager | MetalLB, Longhorn, Cert-Manager |
+| **Infrastructure** | MetalLB, Cert-Manager | MetalLB, Longhorn, Cert-Manager |
 | **Monitoring** | Prometheus, Grafana, Uptime Kuma | — |
 | **Applications** | Homepage, Factorio, Satisfactory | Homepage |
 | **Other VMs** | claude-hawk-1 (Claude Code) | — |

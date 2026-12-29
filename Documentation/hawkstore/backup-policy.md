@@ -93,6 +93,7 @@ new coverage is not a space concern. Revisit if the pool passes ~50%.
 | dataset | size | why |
 |---|---|---|
 | `data/media` | 14.4 TB | Re-acquirable. Would not fit on a 5.44 TB `backups` pool in any case. Snapshot-only was considered and rejected — the point of a snapshot here would be to survive an accidental mass delete, and the media library is exactly the thing we are willing to re-acquire. |
+| `data/tdarr-cache` | varies | Tdarr's transcode scratch space, 200 GB quota. Nothing in it outlives a job. |
 
 `data/satisfactory` and the two `longhorn` datasets were listed here until 2026-08-05. All three
 were deleted under #408 along with `data/backups`, so there is nothing left to leave unprotected.

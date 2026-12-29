@@ -67,13 +67,16 @@ resource "proxmox_vm_qemu" "ubuntu_server" {
     slot     = "virtio0"
   }
 
-  disk {
-    size     = var.data_disk_size
-    storage  = var.data_disk_storage
-    type     = "disk"
-    format   = "raw"
-    iothread = true
-    discard  = true
-    slot     = "virtio1"
+  dynamic "disk" {
+    for_each = var.data_disk_size == null ? [] : [var.data_disk_size]
+    content {
+      size     = disk.value
+      storage  = var.data_disk_storage
+      type     = "disk"
+      format   = "raw"
+      iothread = true
+      discard  = true
+      slot     = "virtio1"
+    }
   }
 }
