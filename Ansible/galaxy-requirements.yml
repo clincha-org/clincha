@@ -1,20 +1,24 @@
----
 roles: []
 
 collections:
-  - name: "community.general"
+  - name: "https://github.com/ansible-collections/community.general"
+    type: git
     version: "11.4.0"
 
-  - name: "community.proxmox"
+  - name: "https://github.com/ansible-collections/community.proxmox"
+    type: git
     version: "1.3.0"
 
-  - name: "ansible.posix"
+  - name: "https://github.com/ansible-collections/ansible.posix"
+    type: git
     version: "2.1.0"
 
-  - name: "community.docker"
+  - name: "https://github.com/ansible-collections/community.docker"
+    type: git
     version: "5.1.0"
 
-  - name: "kubernetes.core"
+  - name: "https://github.com/ansible-collections/kubernetes.core"
+    type: git
     version: "6.2.0"
 
   - name: "https://github.com/kubernetes-sigs/kubespray"
@@ -23,8 +27,23 @@ collections:
     # with it: see Documentation/runbooks/kubernetes-upgrade.md
     version: v2.32.0
 
-  - name: "ansible.netcommon"
-    version: "8.1.0"
+  - name: "https://github.com/ansible-collections/ansible.netcommon"
+    type: git
+    version: "v8.1.0"
 
-  - name: "amazon.aws"
+  - name: "https://github.com/ansible-collections/amazon.aws"
+    type: git
     version: "9.2.0"
+
+  # Dependencies of the above. Unlisted, ansible-galaxy fetches them from Galaxy.
+  - name: "https://github.com/ansible-collections/ansible.utils"
+    type: git
+    version: "v6.1.1"
+
+  - name: "https://github.com/ansible-collections/community.crypto"
+    type: git
+    version: "3.7.0"
+
+  - name: "https://github.com/ansible-collections/community.library_inventory_filtering"
+    type: git
+    version: "1.1.5"
