@@ -24,7 +24,7 @@ tests:
               certificate: apiserver.crt
             exp_annotations:
               summary: 'apiserver.crt on k8s-hawk-1 expires in 59d 0h 0m 0s'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
   - interval: 1h
     name: one node left behind by an upgrade
@@ -44,7 +44,7 @@ tests:
               severity: warning
             exp_annotations:
               summary: 'nodes have run 2 different Kubernetes versions for over a day'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
   - interval: 1h
     name: reboot ignored on one node, done on the other
@@ -65,7 +65,7 @@ tests:
               instance: k8s-hawk-1
             exp_annotations:
               summary: 'k8s-hawk-1 has needed a reboot for over 14 days'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
   - interval: 1h
     name: exporter healthy, stopped, and never installed
@@ -76,9 +76,9 @@ tests:
         values: '1x20'
       - series: 'kube_node_role{node="k8s-hawk-3", role="control-plane"}'
         values: '1x20'
-      - series: 'node_textfile_mtime_seconds{instance="k8s-hawk-1", file="/host/root/var/lib/node_exporter/textfile/kubernetes_node.prom"}'
+      - series: 'node_textfile_mtime_seconds{instance="k8s-hawk-1", file="/textfile/kubernetes_node.prom"}'
         values: '0+3600x20'
-      - series: 'node_textfile_mtime_seconds{instance="k8s-hawk-2", file="/host/root/var/lib/node_exporter/textfile/kubernetes_node.prom"}'
+      - series: 'node_textfile_mtime_seconds{instance="k8s-hawk-2", file="/textfile/kubernetes_node.prom"}'
         values: '0x20'
     alert_rule_test:
       - eval_time: 10h
@@ -88,11 +88,11 @@ tests:
               severity: warning
               instance: k8s-hawk-2
             exp_annotations:
-              summary: 'k8s-hawk-2 has stopped reporting certificate expiry and pending reboots'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+              summary: 'k8s-hawk-2 is not reporting certificate expiry or pending reboots'
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
           - exp_labels:
               severity: warning
               instance: k8s-hawk-3
             exp_annotations:
-              summary: 'k8s-hawk-3 has stopped reporting certificate expiry and pending reboots'
-              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+              summary: 'k8s-hawk-3 is not reporting certificate expiry or pending reboots'
+              runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md

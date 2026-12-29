@@ -455,7 +455,7 @@ groups:
           severity: warning
         annotations:
           summary: '{{ $labels.certificate }} on {{ $labels.instance }} expires in {{ $value | humanizeDuration }}'
-          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
       # An upgrade mixes versions for an hour or so.
       - alert: KubernetesVersionsMixed
@@ -465,7 +465,7 @@ groups:
           severity: warning
         annotations:
           summary: 'nodes have run {{ $value }} different Kubernetes versions for over a day'
-          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
       # The offset stops a node with less than 14 days of history from matching.
       - alert: KubernetesNodeRebootOverdue
@@ -477,7 +477,7 @@ groups:
           severity: warning
         annotations:
           summary: '{{ $labels.instance }} has needed a reboot for over 14 days'
-          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
 
       # Covers a node that never got the exporter and one where it stopped.
       - alert: KubernetesNodeMetricsStale
@@ -492,5 +492,5 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: '{{ $labels.instance }} has stopped reporting certificate expiry and pending reboots'
-          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/kubernetes-upkeep.md
+          summary: '{{ $labels.instance }} is not reporting certificate expiry or pending reboots'
+          runbook_url: https://github.com/clincha-org/clincha/blob/master/Documentation/runbooks/node-upkeep.md
