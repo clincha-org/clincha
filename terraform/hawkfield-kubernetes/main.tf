@@ -1,32 +1,25 @@
-module "k8s-hawk-1" {
-  source         = "../modules/ubuntu-server"
-  name           = "k8s-hawk-1"
-  target_node    = "hawk01"
-  vmid           = 111
-  ip_address     = "10.1.2.101"
-  memory         = 32768
-  data_disk_size = null
-  tags           = "base,kubernetes,kubernetes_master,kubernetes_worker"
+# The nodes are being replaced one at a time. Until that is done Terraform manages none of them, so
+# an apply cannot restart a retired VM. Forgetting a VM does not change it.
+removed {
+  from = module.k8s-hawk-1
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-module "k8s-hawk-2" {
-  source         = "../modules/ubuntu-server"
-  name           = "k8s-hawk-2"
-  target_node    = "hawk02"
-  vmid           = 112
-  ip_address     = "10.1.2.102"
-  memory         = 32768
-  data_disk_size = null
-  tags           = "base,kubernetes,kubernetes_master,kubernetes_worker"
+removed {
+  from = module.k8s-hawk-2
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-module "k8s-hawk-3" {
-  source         = "../modules/ubuntu-server"
-  name           = "k8s-hawk-3"
-  target_node    = "hawk03"
-  vmid           = 113
-  ip_address     = "10.1.2.103"
-  memory         = 32768
-  data_disk_size = null
-  tags           = "base,kubernetes,kubernetes_master,kubernetes_worker"
+removed {
+  from = module.k8s-hawk-3
+
+  lifecycle {
+    destroy = false
+  }
 }
