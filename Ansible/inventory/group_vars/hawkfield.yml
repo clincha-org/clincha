@@ -1,0 +1,14 @@
+---
+# Kubespray settings. Its playbooks do not read Ansible/group_vars.
+kube_version: "1.36.4"
+cluster_name: "hawkfield"
+dns_domain: "hawkfield.clinch-home.com"
+# MetalLB needs this while kube-proxy runs in IPVS mode.
+kube_proxy_strict_arp: true
+# Below the 80% HostDiskUsageHigh threshold, so cleanup runs before the alert.
+kubelet_image_gc_high_threshold: 70
+kubelet_image_gc_low_threshold: 60
+kubelet_config_extra_args:
+  imageMaximumGCAge: "336h"
+# Each pod's own grace period; Kubespray's default overrides it with 300 seconds.
+drain_grace_period: -1

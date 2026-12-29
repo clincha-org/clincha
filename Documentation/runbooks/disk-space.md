@@ -42,8 +42,8 @@ du -xh --max-depth=2 /usr/lib/modules /var/cache /var/log | sort -rh | head
 
 Container images are the usual culprit. On hawkfield, kubelet removes unused images from 70% down
 to 60%, and any image unused for 14 days. An alert here means that cleanup is not keeping up. The
-settings are vars on the Kubespray import in `Ansible/kubernetes.yml`; `group_vars` do not reach
-that import.
+settings are in `Ansible/inventory/group_vars/hawkfield.yml`; Kubespray does not read
+`Ansible/group_vars`.
 
 ```bash
 kubectl get --raw /api/v1/nodes/<node>/proxy/configz | jq '.kubeletconfig | with_entries(select(.key | test("^image")))'

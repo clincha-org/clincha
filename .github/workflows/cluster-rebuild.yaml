@@ -87,6 +87,7 @@ jobs:
       - name: Set up Ansible
         uses: ./.github/actions/ansible-setup
         with:
+          requirements: requirements-kubespray.txt
           vault-password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
           ssh-private-key: ${{ secrets.ANSIBLE_PRIVATE_KEY }}
 

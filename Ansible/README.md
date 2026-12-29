@@ -50,6 +50,9 @@ pip install -r requirements.txt
 ansible-galaxy install -r galaxy-requirements.yml
 ```
 
+`kubernetes.yml` and `kubernetes-upgrade.yml` need a newer Ansible than the rest. Use a separate
+virtualenv with `requirements-kubespray.txt` for those two.
+
 ### Load ssh keys
 
 ```bash
@@ -80,6 +83,9 @@ ansible-playbook etcd-backup.yml -i inventory/hawkfield.proxmox.yml --vault-pass
 ## Troubleshooting
 
 MAKE SURE KUBERNETES VERSION IS SUPPORTED BY KUBESPRAY! CHECK THE RELEASE NOTES!
+
+To upgrade Kubernetes, follow the [upgrade runbook](../Documentation/runbooks/kubernetes-upgrade.md).
+
 ## Workstation monitoring
 
 The desktop and laptop are off most of the time, so they are not in an inventory or CI. Run the playbook on the machine itself; it installs Alloy and ships metrics and journald logs to the same Prometheus and Loki as the servers (`site="workstation"`).
