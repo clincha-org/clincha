@@ -33,7 +33,7 @@ collections:
 
   - name: "https://github.com/ansible-collections/amazon.aws"
     type: git
-    version: "9.2.0"
+    version: "9.5.2"
 
   # Dependencies of the above. Unlisted, ansible-galaxy fetches them from Galaxy.
   - name: "https://github.com/ansible-collections/ansible.utils"
