@@ -3,7 +3,7 @@ roles: []
 collections:
   - name: "https://github.com/ansible-collections/community.general"
     type: git
-    version: "11.4.0"
+    version: "11.4.10"
 
   - name: "https://github.com/ansible-collections/community.proxmox"
     type: git
