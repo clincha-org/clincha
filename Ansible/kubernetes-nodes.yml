@@ -3,6 +3,27 @@
   hosts: kube_node
   become: true
   tasks:
+    # The template's disk is 50 GB, and cloud-init does not grow a partition that holds LVM.
+    - name: "Grow the root partition to fill the disk"
+      ansible.builtin.command:
+        cmd: growpart /dev/vda 3
+      register: growpart
+      changed_when: growpart.rc == 0
+      failed_when: growpart.rc != 0 and 'NOCHANGE' not in growpart.stdout
+
+    - name: "Grow the volume group"
+      community.general.lvg:
+        vg: ubuntu-vg
+        pvs: /dev/vda3
+        pvresize: true
+
+    - name: "Grow the root filesystem"
+      community.general.lvol:
+        vg: ubuntu-vg
+        lv: ubuntu-lv
+        size: 100%VG
+        resizefs: true
+
     - name: "Install NFS Common"
       ansible.builtin.package:
         name: nfs-common
