@@ -8,27 +8,27 @@ all:
         k8s-hawk-5:
           ansible_host: 10.1.2.105
           etcd_member_name: etcd5
-        k8s-hawk-3:
-          ansible_host: 10.1.2.103
-          etcd_member_name: etcd2
         k8s-hawk-4:
           ansible_host: 10.1.2.104
           etcd_member_name: etcd4
+        k8s-hawk-6:
+          ansible_host: 10.1.2.106
+          etcd_member_name: etcd6
     kube_control_plane:
       hosts:
         k8s-hawk-5:
-        k8s-hawk-3:
         k8s-hawk-4:
+        k8s-hawk-6:
     etcd:
       hosts:
         k8s-hawk-5:
-        k8s-hawk-3:
         k8s-hawk-4:
+        k8s-hawk-6:
     kube_node:
       hosts:
         k8s-hawk-5:
-        k8s-hawk-3:
         k8s-hawk-4:
+        k8s-hawk-6:
     k8s_cluster:
       children:
         kube_control_plane:

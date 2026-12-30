@@ -34,9 +34,9 @@ locals {
     "hawkfield gateway" = { hostname = "10.1.2.1", port = 443 }
     # Each control plane separately, so one node down reads differently from
     # the cluster being gone.
-    "k8s-hawk-3 api" = { hostname = "10.1.2.103", port = 6443 }
     "k8s-hawk-4 api" = { hostname = "10.1.2.104", port = 6443 }
     "k8s-hawk-5 api" = { hostname = "10.1.2.105", port = 6443 }
+    "k8s-hawk-6 api" = { hostname = "10.1.2.106", port = 6443 }
   }
 }
 

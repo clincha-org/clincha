@@ -15,7 +15,7 @@ is listed per page under "Needs a physical check".
 | [hawkstore](hawkstore.md) | Hawkfield | TrueNAS storage | Supermicro SSG-6048R-E1CR36L (X10DRH-iT) | 2× Xeon E5-2667 v4 (16c/32t) | 128 GiB DDR4 ECC RDIMM | 2× 10GBase-T bonded |
 | [hawk01](hawk01.md) | Hawkfield | Proxmox, k8s-hawk-4 + dns-hawk-1 | ASUS PRIME B450M-A II | Ryzen 5 5600GT (6c/12t) | 80 GiB DDR4 non-ECC | 1GbE + 10G SFP+ |
 | [hawk02](hawk02.md) | Hawkfield | Proxmox, k8s-hawk-5 + claude-hawk-1 | ASUS PRIME B450M-A II | Ryzen 5 5600GT (6c/12t) | 80 GiB DDR4 non-ECC | 1GbE + 10G SFP+ |
-| [hawk03](hawk03.md) | Hawkfield | Proxmox, k8s-hawk-3 | ASUS PRIME B450M-A II | Ryzen 5 5600GT (6c/12t) | 80 GiB DDR4 non-ECC | 1GbE + 10G SFP+ |
+| [hawk03](hawk03.md) | Hawkfield | Proxmox, k8s-hawk-6 | ASUS PRIME B450M-A II | Ryzen 5 5600GT (6c/12t) | 80 GiB DDR4 non-ECC | 1GbE + 10G SFP+ |
 | [lon01](lon01.md) | London | Proxmox, k8s-lon-1 + dns-lon-1 | HP EliteDesk 705 G4 DM 65W | Ryzen 5 PRO 2400G (4c/8t) | 16 GiB DDR4 SODIMM | 1GbE |
 
 Not covered: `clincha-main` (Angus's desktop, not part of the cluster) and network kit (UniFi

@@ -24,7 +24,7 @@ graph LR
         udm_h --> hawk03[hawk03]
         hawk01 --> kh4[k8s-hawk-4]
         hawk02 --> kh5[k8s-hawk-5]
-        hawk03 --> kh3[k8s-hawk-3]
+        hawk03 --> kh6[k8s-hawk-6]
         hawk02 --> claude[claude-hawk-1]
     end
 
@@ -46,7 +46,7 @@ Everything is deployed as code: Packer builds VM templates, Terraform provisions
 | | Hawkfield (Bristol) | London |
 |---|---|---|
 | **Proxmox hosts** | hawk01, hawk02, hawk03 | lon01 |
-| **K8s nodes** | 3x 10-core, 32GB (10.1.2.103–105) | 3x 4-core, 4GB (10.2.0.101–103) |
+| **K8s nodes** | 3x 10-core, 32GB (10.1.2.104–106) | 3x 4-core, 4GB (10.2.0.101–103) |
 | **Ingress** | nginx-ingress | Traefik |
 | **Infrastructure** | MetalLB, Cert-Manager | MetalLB, Longhorn, Cert-Manager |
 | **Monitoring** | Prometheus, Grafana, Uptime Kuma | — |

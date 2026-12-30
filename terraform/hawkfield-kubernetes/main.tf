@@ -2,6 +2,7 @@ locals {
   nodes = {
     k8s-hawk-4 = { host = "hawk01", vmid = 117, ip = "10.1.2.104", disk = "50G" }
     k8s-hawk-5 = { host = "hawk02", vmid = 115, ip = "10.1.2.105", disk = "80G" }
+    k8s-hawk-6 = { host = "hawk03", vmid = 116, ip = "10.1.2.106", disk = "50G" }
   }
 }
 
@@ -87,9 +88,8 @@ resource "proxmox_vm_qemu" "node" {
   }
 }
 
-# Delete this once applied: planning fails if an imported VM no longer exists.
+# Delete this once applied: planning a cluster rebuild fails while it is here.
 import {
-  for_each = local.nodes
-  to       = proxmox_vm_qemu.node[each.key]
-  id       = "${each.value.host}/qemu/${each.value.vmid}"
+  to = proxmox_vm_qemu.node["k8s-hawk-6"]
+  id = "hawk03/qemu/116"
 }

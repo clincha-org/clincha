@@ -113,8 +113,8 @@ above; the steps around it follow the
      --bump-revision 1000000000 --mark-compacted
    chmod 700 /var/lib/etcd
    ```
-   Member names do not follow the hostnames: `etcd2` is k8s-hawk-3. `etcd_member_name` in
-   `Ansible/inventory/hawkfield.nodes.yml` lists them all.
+   Member names follow the node numbers: `etcd5` is k8s-hawk-5. `etcd_member_name` in
+   `Ansible/inventory/hawkfield.nodes.yml` lists them.
 4. Start etcd on all three within a few seconds of each other: `systemctl start etcd`. It waits for a
    second member before it reports ready. Confirm 3/3 with
    `etcdctl endpoint health --cluster`, using the certificates from `/etc/etcd.env`.

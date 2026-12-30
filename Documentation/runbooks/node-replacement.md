@@ -3,9 +3,9 @@
 Builds a new VM beside the old one, joins it, then removes the old one. etcd goes from three members
 to four and back. Allow about an hour, plus 30 minutes before starting another node.
 
-Used twice on 2026-12-30: k8s-hawk-5 replaced k8s-hawk-2, then k8s-hawk-4 replaced k8s-hawk-1. Expect
-apps on the drained node to be down for up to 4 minutes while images pull, and most apps to be down
-again for 30 to 60 seconds during the final Kubespray run.
+Used three times on 2026-12-30, to replace all three nodes. Expect apps on the drained node to be down
+for up to 4 minutes while images pull. The final Kubespray run took most apps down for another 30 to 60
+seconds the second time. The third time the node grace period was raised first, and no app went down.
 
 Replace **one node at a time**, and never run it with fewer than three healthy etcd members. Avoid
 02:00 to 02:20 UTC, when UniFi devices install updates and reboot.
@@ -84,6 +84,32 @@ quorum. `ignore_assert_errors` allows the even number of members.
 Three ignored `fatal` lines about etcd on the new node are normal. Then check that there are four
 `Ready` nodes and four etcd members, and that pods on the new node can use DNS and reach other nodes.
 
+## Raise the node grace period
+
+The final Kubespray run restarts each API server, and each kubelet only talks to its own. That takes
+about 40 seconds, which is also the node grace period, so a node can go `NotReady` and have its apps
+return 503 although they are still running. Raise the period to 2 minutes for the swap. While it is
+raised, Kubernetes takes longer to notice a node that really has failed.
+
+Before joining, on one control plane node at a time:
+
+```bash
+f=/etc/kubernetes/manifests/kube-controller-manager.yaml
+sudo cp -p $f /etc/kubernetes/kcm.new
+sudo sed -i 's/node-monitor-grace-period=40s/node-monitor-grace-period=2m/' /etc/kubernetes/kcm.new
+sudo mv /etc/kubernetes/kcm.new $f
+ps -eo args | grep -o '[n]ode-monitor-grace-period=.*' | cut -d' ' -f1
+```
+
+This restarts only the controller manager. Letting Kubespray apply the setting would restart the API
+servers too. Add `"kube_controller_node_monitor_grace_period": "2m"` to the `-e` JSON of both
+`kubernetes-nodes.yml` runs so that they keep it, and do not commit it. The new node joins with 40s, so
+change that one after the join.
+
+After the final run, put 40s back the same way on every node. Also change it in the `kubeadm-config`
+ConfigMap in `kube-system`, or the next node to join gets 2 minutes. If you stop early, put it back
+first.
+
 ## Remove the old node
 
 1. Check nobody is watching Plex or playing Factorio, then drain it and let everything settle:
@@ -112,13 +138,7 @@ Three ignored `fatal` lines about etcd on the new node are normal. Then check th
    ansible-playbook kubernetes-nodes.yml -i inventory/hawkfield.nodes.yml --become --forks 1 \
      -e '{"ansible_user": "<you>", "ansible_ssh_pass": null, "upgrade_cluster_setup": true}'
    ```
-   It restarts each API server in turn, and each kubelet only talks to its own. If that takes longer
-   than the 40-second node grace period, the node goes `NotReady` and its apps return 503 for about
-   30 seconds although they are still running. Check Plex and Factorio again first.
-
-   **Open decision:** raising `kube_controller_node_monitor_grace_period` above 40 seconds should avoid
-   this. On 2026-12-30 the restarts took 39 and 43 seconds. The cost is that Kubernetes takes longer to
-   notice a node that really has failed. It has not been changed.
+   Check Plex and Factorio again first, and that the grace period is still raised on every node.
 4. If the old node was first, set `server` in the `cluster-info` ConfigMap in `kube-public` to a
    current node.
 5. Run `fstrim /` on the old VM, then on its host:
@@ -167,5 +187,9 @@ Delete the import block once it has been applied.
 ## Afterwards
 
 Update everything else that names the old node: the watchdog monitors, the version-check script, the
-README and the hardware docs. The kubeconfig in RustFS also needs refreshing after every swap.
+README and the hardware docs.
+
+The kubeconfig in RustFS (`hawkfield.conf`) also needs refreshing after every swap. Its client
+certificate expires on **2027-04-05**, earlier than the cluster's own certificates, so replace it before
+then.
 `kubernetes.yml` uploads it from whichever node its upload task picks, so check which address it has.
