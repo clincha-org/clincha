@@ -56,11 +56,12 @@ resource "proxmox_vm_qemu" "node" {
     virtio {
       virtio0 {
         disk {
-          storage  = "local-lvm"
-          size     = each.value.disk
-          format   = "raw"
-          discard  = true
-          iothread = true
+          storage   = "local-lvm"
+          size      = each.value.disk
+          format    = "raw"
+          discard   = true
+          iothread  = true
+          replicate = true
         }
       }
     }
