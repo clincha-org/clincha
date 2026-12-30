@@ -34,8 +34,6 @@ graph LR
         direction TB
         udm_l[UDM Pro] --> lon01[lon01]
         lon01 --> kl1[k8s-lon-1]
-        lon01 --> kl2[k8s-lon-2]
-        lon01 --> kl3[k8s-lon-3]
     end
 ```
 
@@ -46,14 +44,16 @@ Everything is deployed as code: Packer builds VM templates, Terraform provisions
 | | Hawkfield (Bristol) | London |
 |---|---|---|
 | **Proxmox hosts** | hawk01, hawk02, hawk03 | lon01 |
-| **K8s nodes** | 3x 10-core, 32GB (10.1.2.104–106) | 3x 4-core, 4GB (10.2.0.101–103) |
-| **Ingress** | nginx-ingress | Traefik |
-| **Infrastructure** | MetalLB, Cert-Manager | MetalLB, Longhorn, Cert-Manager |
+| **K8s nodes** | 3x 10-core, 32GB (10.1.2.104–106) | 1x 4-core, 8GB (10.2.2.101), not running Kubernetes |
+| **Ingress** | ingress-nginx, Traefik | — |
+| **Infrastructure** | MetalLB, cert-manager | — |
 | **Monitoring** | Prometheus, Grafana, Uptime Kuma | — |
-| **Applications** | Homepage, Factorio, Satisfactory | Homepage |
+| **Applications** | Homepage, Factorio, Anchor, Giftlist, Learn, Kindle Wonder | — |
 | **Other VMs** | claude-hawk-1 (Claude Code) | — |
 
 Per-machine hardware spec sheets — board, CPU, memory, drives, free slots and upgrade paths — are in [Documentation/hardware](Documentation/hardware/README.md).
+
+How Kubernetes is built, upgraded and restored is in [Documentation/kubernetes](Documentation/kubernetes/README.md).
 
 What the NAS backs up, what it deliberately does not, and why — [Documentation/hawkstore/backup-policy.md](Documentation/hawkstore/backup-policy.md).
 

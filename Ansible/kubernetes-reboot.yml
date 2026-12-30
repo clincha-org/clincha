@@ -1,0 +1,63 @@
+---
+- name: "Check the cluster is ready"
+  ansible.builtin.import_playbook: kubernetes-preflight.yml
+
+- name: "Reboot nodes that need it"
+  hosts: kube_control_plane
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  tasks:
+    - name: "Check whether a reboot is pending"
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: "Reboot the node"
+      when: reboot_required.stat.exists or reboot_all | default(false) | bool
+      block:
+        - name: "Check nobody would be interrupted"
+          ansible.builtin.include_tasks: tasks/kubernetes-idle.yml
+
+        - name: "Take an etcd snapshot"
+          ansible.builtin.systemd:
+            name: etcd-backup.service
+            state: started
+
+        - name: "Drain"
+          kubernetes.core.k8s_drain:
+            name: "{{ inventory_hostname }}"
+            state: drain
+            delete_options:
+              ignore_daemonsets: true
+              delete_emptydir_data: true
+              wait_timeout: 600
+
+        - name: "Wait for the moved pods"
+          ansible.builtin.include_tasks: tasks/kubernetes-health.yml
+
+        - name: "Reboot"
+          ansible.builtin.reboot:
+            reboot_timeout: 600
+
+        - name: "Wait for the local API server"
+          ansible.builtin.command:
+            cmd: kubectl get --raw /readyz
+          register: readyz
+          changed_when: false
+          until: readyz.rc == 0
+          retries: 30
+          delay: 10
+
+        - name: "Check cluster health"
+          ansible.builtin.include_tasks: tasks/kubernetes-health.yml
+
+        - name: "Uncordon"
+          kubernetes.core.k8s_drain:
+            name: "{{ inventory_hostname }}"
+            state: uncordon
+
+        - name: "Check cluster health again"
+          ansible.builtin.include_tasks: tasks/kubernetes-health.yml

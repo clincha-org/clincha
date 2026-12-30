@@ -40,7 +40,7 @@ ansible-playbook -i inventory/hawkfield.proxmox.yml Ansible/kubernetes.yml
 
 ### Terraform
 
-Working directories: `terraform/hawkfield/`, `terraform/london/`, `terraform/kubernetes/`. Backend is RustFS (S3-compatible).
+Working directories: `terraform/hawkfield/`, `terraform/london/`, `terraform/hawkfield-kubernetes/`. Backend is RustFS (S3-compatible).
 
 ```bash
 terraform -chdir=terraform/hawkfield init
@@ -63,11 +63,11 @@ packer build packer/ubuntu2404/main.pkr.hcl
 
 ### Ansible (`Ansible/`)
 
-- **Playbooks**: `base.yml` (OS config), `kubernetes.yml` (K8s + Flux), `flux.yml` (GitOps bootstrap), `update-k8s.yml`, `update-proxmox.yml`, `proxmox.yml`
+- **Playbooks**: `base.yml` (OS config), `kubernetes.yml` (new cluster + Flux), `kubernetes-upgrade.yml`, `kubernetes-reboot.yml`, `update-proxmox.yml`, `proxmox.yml`
 - **Roles**: `base/`, `users/`, `sudoers/`, `helm/`
 - **Inventory**: Dynamic Proxmox-based (`inventory/hawkfield.proxmox.yml`, `inventory/london.proxmox.yml`)
 - **Group vars**: `group_vars/all.yml`, `group_vars/hawkfield.yml`, `group_vars/london.yml`
-- Kubespray v2.31.0 (installed via Galaxy as a collection)
+- Kubespray (installed via Galaxy as a collection, pinned in `galaxy-requirements.yml`)
 
 ### Kubernetes (`kubernetes/flux/`)
 

@@ -1,5 +1,7 @@
 # Kubernetes Setup
 
+> **History, from 2022.** The cluster is no longer built this way. See [Documentation/kubernetes](kubernetes/README.md).
+
 Using Geoff Geering's Kubernetes Ansible role did not work for me and the constant errors made me realise that I didn't
 understand what it was setting up. In the end I decided it would be much more useful for me to create my own role and
 experiment with starting up the Kubernets cluster. I started with the following resources:

@@ -1,0 +1,21 @@
+---
+- name: "Check the cluster is ready for maintenance"
+  hosts: kube_control_plane
+  become: true
+  tasks:
+    - name: "Install the Kubernetes Python client"
+      ansible.builtin.package:
+        name: python3-kubernetes
+        state: present
+
+    - name: "Check cluster health"
+      ansible.builtin.import_tasks: tasks/kubernetes-health.yml
+
+    - name: "Check no node is cordoned"
+      ansible.builtin.assert:
+        that: health_nodes.resources | json_query('[?spec.unschedulable]') | length == 0
+        fail_msg: "A node is already cordoned"
+      run_once: true
+
+    - name: "Check nobody would be interrupted"
+      ansible.builtin.import_tasks: tasks/kubernetes-idle.yml
