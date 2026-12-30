@@ -64,26 +64,6 @@ hawk03's `fast` pool passed the first test at 1.6 ms, then had syncs waiting up 
 one. If you write your own test, use a named file. On ZFS, syncing a deleted file does nothing, so
 Python's `TemporaryFile` reports 0 ms on any drive.
 
-## Join
-
-1. Add the new IP to the `etcd-backup` NFS export on hawkstore.
-2. Check all nodes are `Ready`, etcd is healthy, Flux and pods are settled and only `Watchdog` fires.
-   Run `sudo systemctl start etcd-backup` on a node that is staying.
-3. In `Ansible/inventory/hawkfield.nodes.yml`, add the new node **at the end** of every group, with an
-   unused `etcd_member_name`. Keep the old node. If the old node is first, move it so that another
-   existing node is first: Kubespray cannot remove the first one.
-4. From `Ansible/`, in the Kubespray virtualenv:
-   ```bash
-   ansible-playbook kubernetes-nodes.yml -i inventory/hawkfield.nodes.yml --become --forks 1 \
-     -e '{"ansible_user": "<you>", "ansible_ssh_pass": null, "ignore_assert_errors": true}'
-   ```
-
-`--forks 1` matters. With four members Kubespray would restart two at once, and etcd would lose
-quorum. `ignore_assert_errors` allows the even number of members.
-
-Three ignored `fatal` lines about etcd on the new node are normal. Then check that there are four
-`Ready` nodes and four etcd members, and that pods on the new node can use DNS and reach other nodes.
-
 ## Raise the node grace period
 
 The final Kubespray run restarts each API server, and each kubelet only talks to its own. That takes
@@ -109,6 +89,26 @@ change that one after the join.
 After the final run, put 40s back the same way on every node. Also change it in the `kubeadm-config`
 ConfigMap in `kube-system`, or the next node to join gets 2 minutes. If you stop early, put it back
 first.
+
+## Join
+
+1. Add the new IP to the `etcd-backup` NFS export on hawkstore.
+2. Check all nodes are `Ready`, etcd is healthy, Flux and pods are settled and only `Watchdog` fires.
+   Run `sudo systemctl start etcd-backup` on a node that is staying.
+3. In `Ansible/inventory/hawkfield.nodes.yml`, add the new node **at the end** of every group, with an
+   unused `etcd_member_name`. Keep the old node. If the old node is first, move it so that another
+   existing node is first: Kubespray cannot remove the first one.
+4. From `Ansible/`, in the Kubespray virtualenv:
+   ```bash
+   ansible-playbook kubernetes-nodes.yml -i inventory/hawkfield.nodes.yml --become --forks 1 \
+     -e '{"ansible_user": "<you>", "ansible_ssh_pass": null, "ignore_assert_errors": true}'
+   ```
+
+`--forks 1` matters. With four members Kubespray would restart two at once, and etcd would lose
+quorum. `ignore_assert_errors` allows the even number of members.
+
+Three ignored `fatal` lines about etcd on the new node are normal. Then check that there are four
+`Ready` nodes and four etcd members, and that pods on the new node can use DNS and reach other nodes.
 
 ## Remove the old node
 
@@ -191,5 +191,4 @@ README and the hardware docs.
 
 The kubeconfig in RustFS (`hawkfield.conf`) also needs refreshing after every swap. Its client
 certificate expires on **2027-04-05**, earlier than the cluster's own certificates, so replace it before
-then.
-`kubernetes.yml` uploads it from whichever node its upload task picks, so check which address it has.
+then. `kubernetes.yml` uploads it from whichever node its upload task picks, so check which address it has.
