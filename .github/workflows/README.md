@@ -92,6 +92,8 @@ These are triggered via `workflow_dispatch` only (Actions tab > Run workflow).
 | Workflow | File | Sites | What it does |
 |----------|------|-------|-------------|
 | **Proxmox Bootstrap** | `ansible-proxmox-bootstrap.yaml` | Per `inventory/bootstrap.yml` | Initial Proxmox setup. Uses root password (not SSH key). Run once per new node |
+| **Kubernetes upgrade** | `kubernetes-upgrade.yaml` | Hawkfield | Upgrades one node at a time to the version pinned on `master`, checking health after each. Dry run by default |
+| **Kubernetes node reboot** | `kubernetes-reboot.yaml` | Hawkfield | Drains and reboots, one at a time, the nodes that have an update waiting. Dry run by default |
 | **Cluster Rebuild** | `cluster-rebuild.yaml` | Hawkfield | Full cluster teardown and rebuild: `terraform destroy` → `terraform apply` → `ansible-playbook kubernetes.yml`. Requires `production` approval before the destroy |
 
 ## Concurrency Groups
@@ -101,7 +103,7 @@ Workflows use concurrency groups to prevent dangerous parallel runs:
 | Group | Workflows | Behaviour |
 |-------|-----------|-----------|
 | `cluster-{site}` | terraform.yaml, ansible-base.yaml | Per-site — each site's job serialises with that site's terraform run |
-| `cluster-hawkfield` | cluster-rebuild.yaml | Serialises the rebuild against Hawkfield's other cluster work |
+| `cluster-hawkfield` | cluster-rebuild.yaml, kubernetes-upgrade.yaml, kubernetes-reboot.yaml | Serialises these against Hawkfield's other cluster work |
 | `terraform-plan-{PR}` | terraform-plan.yaml | Per-PR, cancels in-progress — only latest plan matters |
 | `packer-{host}` | packer.yaml | Per-host — prevents parallel builds on the same Proxmox node |
 | `{workflow name}` | ansible-update-proxmox, ansible-proxmox, ansible-proxmox-bootstrap, ansible-restart-unifi | Serialised per workflow |
@@ -133,8 +135,8 @@ All secrets are stored in GitHub repository settings.
 |--------|---------|---------|
 | `TS_OAUTH_CLIENT_ID` | Tailscale OAuth client ID | All workflows except ansible-lint |
 | `TS_OAUTH_SECRET` | Tailscale OAuth secret | All workflows except ansible-lint |
-| `ANSIBLE_VAULT_PASSWORD` | Decrypts Ansible Vault-encrypted vars | ansible-base, ansible-update-proxmox, ansible-proxmox, ansible-restart-unifi, cluster-rebuild |
-| `ANSIBLE_PRIVATE_KEY` | SSH private key (ed25519) for Ansible | ansible-base, ansible-update-proxmox, ansible-proxmox, cluster-rebuild |
+| `ANSIBLE_VAULT_PASSWORD` | Decrypts Ansible Vault-encrypted vars | ansible-base, ansible-update-proxmox, ansible-proxmox, ansible-restart-unifi, kubernetes-upgrade, kubernetes-reboot, cluster-rebuild |
+| `ANSIBLE_PRIVATE_KEY` | SSH private key (ed25519) for Ansible | ansible-base, ansible-update-proxmox, ansible-proxmox, kubernetes-upgrade, kubernetes-reboot, cluster-rebuild |
 | `RUSTFS_SECRET_KEY` | Terraform state backend (RustFS/S3) | terraform, terraform-plan, cluster-rebuild |
 | `PROXMOX_TOKEN_HAWKFIELD_ANSIBLE` | Proxmox API token for Ansible (Bristol) | ansible-base, ansible-proxmox |
 | `PROXMOX_TOKEN_LONDON_ANSIBLE` | Proxmox API token for Ansible (London) | ansible-base, ansible-proxmox |

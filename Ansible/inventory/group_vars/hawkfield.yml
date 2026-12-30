@@ -12,3 +12,14 @@ kubelet_config_extra_args:
   imageMaximumGCAge: "336h"
 # Each pod's own grace period; Kubespray's default overrides it with 300 seconds.
 drain_grace_period: -1
+# Kubespray runs these on each upgraded node before returning it. A failure stops the upgrade there.
+post_upgrade_hooks:
+  - "{{ inventory_dir }}/../tasks/kubernetes-health.yml"
+kubernetes_health_prometheus: /api/v1/namespaces/monitoring/services/prometheus:9090/proxy/api/v1/query
+# The Kubernetes ones are fixed by the upgrade or reboot they would otherwise block.
+kubernetes_health_ignored_alerts:
+  - Watchdog
+  - LaptopNotSeen
+  - KubernetesCertificateExpiring
+  - KubernetesNodeRebootOverdue
+  - KubernetesVersionsMixed

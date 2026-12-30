@@ -1,3 +1,39 @@
 ---
+- name: "Check the cluster is ready"
+  ansible.builtin.import_playbook: kubernetes-preflight.yml
+
+- name: "Check the version step"
+  hosts: kube_control_plane[0]
+  tasks:
+    # kubeadm refuses to skip a minor version, but only after etcd has been upgraded.
+    - name: "Check no minor version is skipped"
+      ansible.builtin.assert:
+        that: kube_version.split('.')[1] | int - item.split('.')[1] | int in [0, 1]
+        fail_msg: "Cannot go from {{ item }} to {{ kube_version }}"
+      loop: "{{ health_nodes.resources | map(attribute='status.nodeInfo.kubeletVersion') | unique }}"
+
+- name: "Prepare each node"
+  hosts: kube_control_plane
+  become: true
+  serial: 1
+  tasks:
+    # About 1 GB per upgrade, and Kubespray never deletes them.
+    - name: "Remove downloads from the last upgrade"
+      ansible.builtin.file:
+        path: /tmp/releases
+        state: absent
+
+    - name: "Take an etcd snapshot"
+      ansible.builtin.systemd:
+        name: etcd-backup.service
+        state: started
+
 - name: "Upgrade cluster"
   ansible.builtin.import_playbook: kubernetes_sigs.kubespray.upgrade_cluster
+
+- name: "Check the cluster afterwards"
+  hosts: kube_control_plane
+  become: true
+  tasks:
+    - name: "Check cluster health"
+      ansible.builtin.import_tasks: tasks/kubernetes-health.yml

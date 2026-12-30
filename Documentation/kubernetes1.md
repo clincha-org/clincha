@@ -1,5 +1,7 @@
 # Automation attempt at kubernetes
 
+> **History, from 2022.** The cluster is no longer built this way. See [Documentation/kubernetes](kubernetes/README.md).
+
 ## Manual again (but less)
 
 I struggled to get Ansible to install Kubernetes when I was running my worker nodes on bare metal. I needed to be able

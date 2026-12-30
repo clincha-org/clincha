@@ -17,35 +17,41 @@ format moves forward only, so the way back is a [snapshot restore](etcd-backup.m
    ```bash
    kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis
    ```
-4. On every node, check the disk is under 65% full, then take an etcd snapshot:
-   ```bash
-   df -h /
-   sudo rm -rf /tmp/releases     # Kubespray downloads from the last upgrade, about 1 GB
-   sudo systemctl start etcd-backup
-   ```
-5. Check nothing is already broken: all nodes `Ready`, Flux reconciled, only `Watchdog` firing.
+4. Check the [component versions](../kubernetes/versions.md) support the new Kubernetes.
+5. On every node, check the disk is under 65% full: `df -h /`.
+6. Merge the PR. That is the approval; the workflow asks for no other.
 
 ## Run
 
-Use a virtualenv with `requirements-kubespray.txt`, from `Ansible/`. No vault password is needed:
+Run the **Kubernetes upgrade** workflow. Leave `dry_run` on first: it runs only the checks. Then run it
+again with `dry_run` off.
+
+It stops before changing anything unless all of these are true:
+
+- every node is `Ready` and none is cordoned
+- etcd has all its members
+- every pod is ready and Flux is reconciled
+- no alert is firing, apart from those in `kubernetes_health_ignored_alerts`
+- nobody is watching Plex. That count can be 15 minutes old. Factorio is **not** checked
+- the upgrade does not skip a minor version
+
+It then takes an etcd snapshot from each node, restarts etcd one member at a time, and upgrades one
+node at a time. The same health checks run after each node, before it takes pods again. If one fails,
+the upgrade stops there with that node cordoned.
+
+To run it by hand instead, use a virtualenv with `requirements-kubespray.txt`, from `Ansible/`. No vault
+password is needed:
 
 ```bash
-ansible-playbook kubernetes-upgrade.yml -i inventory/hawkfield.nodes.yml --user <you> --become \
-  -e '{"upgrade_node_confirm": true}'
+ansible-playbook kubernetes-upgrade.yml -i inventory/hawkfield.nodes.yml --become \
+  -e '{"ansible_user": "<you>", "ansible_ssh_pass": null}'
 ```
 
-Use that inventory, not `hawkfield.proxmox.yml`. Kubespray names etcd members by host order, and
-Proxmox does not guarantee one.
+Add `"upgrade_node_confirm": true` to that JSON to pause before each node. It must be JSON:
+`-e upgrade_node_confirm=true` passes a string, and the play fails after etcd has already been upgraded.
 
-It restarts etcd on all three nodes first, one at a time, then pauses before each node. Before
-answering a pause, check that:
-
-- all nodes are `Ready` and all pods are running
-- `sudo etcdctl endpoint health --cluster` reports three healthy members (load `/etc/etcd.env` first)
-- nobody is watching Plex. The Tautulli metric can be 15 minutes old
-
-The confirm flag must be JSON as above. `-e upgrade_node_confirm=true` passes a string, and the play
-fails after etcd has already been upgraded. Rerunning the same command is safe.
+Use that inventory, not `hawkfield.proxmox.yml`. Rerunning the same command is
+safe, but it drains every node again.
 
 ## Check
 
@@ -57,11 +63,13 @@ kubectl get cm kube-proxy -n kube-system -o yaml | grep strictARP      # must be
 kubectl get --raw /api/v1/nodes/<node>/proxy/configz | jq '.kubeletconfig | with_entries(select(.key | test("^image")))'
 ```
 
-Also open an app through its hostname, and run `etcd-backup` again on each node. Then start the next
-minor.
+Also open an app through its hostname, and run `etcd-backup` again on each node. Then update
+[versions.md](../kubernetes/versions.md) and start the next minor.
 
 ## If it goes wrong
 
+- **The workflow stopped after a node.** Fix what the failed check names, `kubectl uncordon` the node,
+  and run the workflow again. It drains every node again, including the finished ones.
 - **A node hits `DiskPressure`.** Draining the last node packs its pods onto the others, and their
   images come with them. Remove `/tmp/releases`, wait for the condition to clear, then delete the
   leftover `Evicted` pods. See [disk-space.md](disk-space.md).

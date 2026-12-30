@@ -1,0 +1,89 @@
+---
+# Fails unless the cluster is healthy. Kubespray also runs this after each node, while it is cordoned.
+- name: "Check Kubernetes health"
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  run_once: true
+  vars:
+    health_cordoned: "{{ health_nodes.resources | default([]) | json_query('[?spec.unschedulable]') | length > 0 }}"
+    health_pods_query: >-
+      [?status.phase!='Succeeded' && status.phase!='Failed'
+      && !(status.conditions[?type=='Ready' && status=='True'])
+      {{ "&& !(status.conditions[?type=='PodScheduled' && status=='False'])" if health_cordoned }}].metadata.name
+  block:
+    - name: "Wait for every node to be Ready"
+      kubernetes.core.k8s_info:
+        kind: Node
+      register: health_nodes
+      until: >-
+        health_nodes.resources | default([]) | length > 0 and
+        health_nodes.resources | json_query("[?!(status.conditions[?type=='Ready' && status=='True'])]") | length == 0
+      retries: 30
+      delay: 10
+
+    - name: "Wait for every etcd member to be healthy"
+      ansible.builtin.command:
+        cmd: /usr/local/bin/etcdctl.sh endpoint health --cluster
+      register: health_etcd
+      changed_when: false
+      check_mode: false
+      until: health_etcd.rc == 0
+      retries: 30
+      delay: 10
+
+    # With a node cordoned, the third ingress-nginx replica has nowhere to go.
+    - name: "Wait for every pod to be ready"
+      kubernetes.core.k8s_info:
+        kind: Pod
+      register: health_pods
+      until: >-
+        health_pods.resources is defined and
+        health_pods.resources | json_query(health_pods_query) | length == 0
+      retries: "{{ kubernetes_health_retries | default(60) }}"
+      delay: 10
+
+    - name: "Wait for Flux to be reconciled"
+      kubernetes.core.k8s_info:
+        api_version: "{{ item.api }}"
+        kind: "{{ item.kind }}"
+      register: health_flux
+      until: >-
+        health_flux.resources is defined and
+        health_flux.resources | json_query("[?!(status.conditions[?type=='Ready' && status=='True'])]") | length == 0
+      retries: 30
+      delay: 10
+      loop:
+        - api: kustomize.toolkit.fluxcd.io/v1
+          kind: Kustomization
+        - api: helm.toolkit.fluxcd.io/v2
+          kind: HelmRelease
+      loop_control:
+        label: "{{ item.kind }}"
+      when: kubernetes_health_flux | default(true)
+
+    - name: "Wait for alerts to clear"
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - get
+          - --raw
+          - "{{ kubernetes_health_prometheus }}?query=ALERTS%7Balertstate%3D%22firing%22%7D"
+      register: health_alerts
+      changed_when: false
+      check_mode: false
+      until: >-
+        health_alerts.rc == 0 and
+        (health_alerts.stdout | from_json).data.result | map(attribute='metric.alertname')
+        | difference(kubernetes_health_ignored_alerts) | length == 0
+      retries: "{{ kubernetes_health_retries | default(60) }}"
+      delay: 10
+      when: kubernetes_health_prometheus is defined
+  rescue:
+    - name: "Name what is unhealthy"
+      ansible.builtin.fail:
+        msg:
+          failed_check: "{{ ansible_failed_task.name }}"
+          pods: "{{ health_pods.resources | default([]) | json_query(health_pods_query) }}"
+          alerts: >-
+            {{ (health_alerts.stdout | default('{"data": {"result": []}}', true) | from_json).data.result
+            | map(attribute='metric.alertname') | unique | difference(kubernetes_health_ignored_alerts | default([])) }}

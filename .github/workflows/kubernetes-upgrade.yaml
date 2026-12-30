@@ -1,0 +1,58 @@
+name: Kubernetes upgrade
+permissions:
+  contents: read
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only run the checks, change nothing
+        type: boolean
+        default: true
+jobs:
+  hawkfield:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    concurrency:
+      group: "cluster-hawkfield"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Set up Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          requirements: requirements-kubespray.txt
+          vault-password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+          ssh-private-key: ${{ secrets.ANSIBLE_PRIVATE_KEY }}
+
+      - name: Compare versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/kubernetes_versions.py >> "$GITHUB_STEP_SUMMARY" || [ $? = 2 ]
+
+      - name: Check the cluster
+        if: inputs.dry_run
+        working-directory: Ansible
+        run: |
+          ansible-playbook kubernetes-preflight.yml --check \
+            --inventory inventory/hawkfield.nodes.yml \
+            --vault-password-file vault \
+            --user ansible \
+            --become
+
+      - name: Upgrade
+        if: ${{ !inputs.dry_run }}
+        working-directory: Ansible
+        run: |
+          ansible-playbook kubernetes-upgrade.yml \
+            --inventory inventory/hawkfield.nodes.yml \
+            --vault-password-file vault \
+            --user ansible \
+            --become

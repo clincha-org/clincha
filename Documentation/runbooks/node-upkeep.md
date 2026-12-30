@@ -28,7 +28,7 @@ larger job.
 ## KubernetesVersionsMixed
 
 An upgrade stopped partway. Find the node that is behind, then rerun the
-[upgrade](kubernetes-upgrade.md), which skips finished work:
+[upgrade](kubernetes-upgrade.md), which goes through every node again:
 
 ```bash
 kubectl get nodes
@@ -36,8 +36,12 @@ kubectl get nodes
 
 ## KubernetesNodeRebootOverdue
 
-An update, usually a kernel, has waited over 14 days for a reboot. For one node at a time, with the
-others `Ready` and etcd healthy:
+An update, usually a kernel, has waited over 14 days for a reboot. Run the **Kubernetes node reboot**
+workflow, first with `dry_run` on and then with it off. It drains and reboots, one at a time, only the
+nodes that need it, and stops if a health check fails. Check nobody is playing Factorio first: it checks
+Plex but not Factorio.
+
+By hand, for one node at a time, with the others `Ready` and etcd healthy:
 
 ```bash
 kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
