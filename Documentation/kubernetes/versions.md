@@ -7,7 +7,7 @@ Kubernetes 1.36.4.
 |---|---|---|---|
 | Calico | 3.31.7 | Tested on 1.32 to 1.35. 3.32 is tested on 1.34 to 1.36 | [Calico](https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements) |
 | cert-manager | 1.22.0 | 1.34 to 1.38 | [cert-manager](https://cert-manager.io/docs/releases/) |
-| Flux | 2.7.5 | 1.32 to 1.34. 2.10 supports 1.35 to 1.37 | [Flux](https://github.com/fluxcd/flux2/releases) |
+| Flux | 2.10.2 | 1.35 to 1.37 | [Flux](https://github.com/fluxcd/flux2/releases) |
 | kube-state-metrics | 2.21.0 | Built for 1.37 | [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics#compatibility-matrix) |
 | MetalLB | 0.16.2 | 1.13 or later | [MetalLB](https://metallb.io/#requirements) |
 | Traefik chart | 43.3.1 | 1.30 or later | [Traefik](https://github.com/traefik/traefik-helm-chart) |
