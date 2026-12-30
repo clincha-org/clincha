@@ -59,6 +59,7 @@ the pace, so being one or two minor versions behind upstream is normal.
 - [Upkeep alerts: certificates, mixed versions, overdue reboots](../runbooks/node-upkeep.md)
 - [Replace a node](../runbooks/node-replacement.md)
 - [Back up and restore etcd](../runbooks/etcd-backup.md)
+- [Rebuild after losing the whole cluster](../runbooks/cluster-loss.md)
 - [Component versions](versions.md)
 
 The upgrade and reboot playbooks assume every node is a control plane node. A plain worker would fail

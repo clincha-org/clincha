@@ -1,6 +1,6 @@
 # CI/CD Workflows
 
-All workflows run on GitHub Actions and connect to internal infrastructure via [Tailscale](https://tailscale.com/). Cluster rebuild requires approval through the `production` GitHub environment. Terraform apply does not — its plan is reviewed on the PR, and merging to `master` is the approval.
+All workflows run on GitHub Actions and connect to internal infrastructure via [Tailscale](https://tailscale.com/). Terraform apply has no approval step: its plan is reviewed on the PR, and merging to `master` is the approval.
 
 ## Infrastructure Lifecycle
 
@@ -12,10 +12,10 @@ When setting up a new site from scratch, run workflows in this order:
 3. packer                      (build Ubuntu 24.04 VM templates on each node)
 4. terraform                   (provision VMs from templates)
 5. ansible-base                (base OS config — users, sudoers, packages)
-6. cluster-rebuild             (deploy Kubernetes via Kubespray + bootstrap Flux CD)
+6. kubernetes.yml, by hand     (deploy Kubernetes via Kubespray + bootstrap Flux CD)
 ```
 
-Step 1 is manual one-time setup. Steps 2–5 run automatically on merge to master. Step 6 is manual.
+Step 1 is manual one-time setup. Steps 2–5 run automatically on merge to master. Step 6 is not a workflow: see the [cluster loss runbook](../../Documentation/runbooks/cluster-loss.md).
 
 After initial setup, day-to-day changes flow through PRs: lint and terraform plan run on the PR, then deploy workflows trigger on merge.
 
@@ -94,7 +94,6 @@ These are triggered via `workflow_dispatch` only (Actions tab > Run workflow).
 | **Proxmox Bootstrap** | `ansible-proxmox-bootstrap.yaml` | Per `inventory/bootstrap.yml` | Initial Proxmox setup. Uses root password (not SSH key). Run once per new node |
 | **Kubernetes upgrade** | `kubernetes-upgrade.yaml` | Hawkfield | Upgrades one node at a time to the version pinned on `master`, checking health after each. Dry run by default |
 | **Kubernetes node reboot** | `kubernetes-reboot.yaml` | Hawkfield | Drains and reboots, one at a time, the nodes that have an update waiting. Dry run by default |
-| **Cluster Rebuild** | `cluster-rebuild.yaml` | Hawkfield | Full cluster teardown and rebuild: `terraform destroy` → `terraform apply` → `ansible-playbook kubernetes.yml`. Requires `production` approval before the destroy |
 
 ## Concurrency Groups
 
@@ -103,7 +102,7 @@ Workflows use concurrency groups to prevent dangerous parallel runs:
 | Group | Workflows | Behaviour |
 |-------|-----------|-----------|
 | `cluster-{site}` | terraform.yaml, ansible-base.yaml | Per-site — each site's job serialises with that site's terraform run |
-| `cluster-hawkfield` | cluster-rebuild.yaml, kubernetes-upgrade.yaml, kubernetes-reboot.yaml | Serialises these against Hawkfield's other cluster work |
+| `cluster-hawkfield` | kubernetes-upgrade.yaml, kubernetes-reboot.yaml | Serialises these against Hawkfield's other cluster work |
 | `terraform-plan-{PR}` | terraform-plan.yaml | Per-PR, cancels in-progress — only latest plan matters |
 | `packer-{host}` | packer.yaml | Per-host — prevents parallel builds on the same Proxmox node |
 | `{workflow name}` | ansible-update-proxmox, ansible-proxmox, ansible-proxmox-bootstrap, ansible-restart-unifi | Serialised per workflow |
@@ -119,14 +118,6 @@ No job in this repo may declare `environment:` and `concurrency:` together.
 approving the merge approves the apply; a second click per run only earned unattended
 runs a lock they held for days.
 
-`cluster-rebuild.yaml` keeps the `production` gate — it destroys a live cluster on a
-manual dispatch, with no reviewed plan behind it. The gate sits in a group-less `approve`
-job that `destroy` `needs`, so an unapproved rebuild holds nothing. The three working jobs
-hold `cluster-hawkfield` individually rather than the whole run, which leaves the group
-briefly free between them: an hourly `ansible-base` run can slip into a gap and fail
-against half-rebuilt hosts. That is preferred over a workflow-level group, which puts the
-gate and the lock back in the same run.
-
 ## Secrets
 
 All secrets are stored in GitHub repository settings.
@@ -135,15 +126,15 @@ All secrets are stored in GitHub repository settings.
 |--------|---------|---------|
 | `TS_OAUTH_CLIENT_ID` | Tailscale OAuth client ID | All workflows except ansible-lint |
 | `TS_OAUTH_SECRET` | Tailscale OAuth secret | All workflows except ansible-lint |
-| `ANSIBLE_VAULT_PASSWORD` | Decrypts Ansible Vault-encrypted vars | ansible-base, ansible-update-proxmox, ansible-proxmox, ansible-restart-unifi, kubernetes-upgrade, kubernetes-reboot, cluster-rebuild |
-| `ANSIBLE_PRIVATE_KEY` | SSH private key (ed25519) for Ansible | ansible-base, ansible-update-proxmox, ansible-proxmox, kubernetes-upgrade, kubernetes-reboot, cluster-rebuild |
-| `RUSTFS_SECRET_KEY` | Terraform state backend (RustFS/S3) | terraform, terraform-plan, cluster-rebuild |
+| `ANSIBLE_VAULT_PASSWORD` | Decrypts Ansible Vault-encrypted vars | ansible-base, ansible-update-proxmox, ansible-proxmox, ansible-restart-unifi, kubernetes-upgrade, kubernetes-reboot |
+| `ANSIBLE_PRIVATE_KEY` | SSH private key (ed25519) for Ansible | ansible-base, ansible-update-proxmox, ansible-proxmox, kubernetes-upgrade, kubernetes-reboot |
+| `RUSTFS_SECRET_KEY` | Terraform state backend (RustFS/S3) | terraform, terraform-plan |
 | `PROXMOX_TOKEN_HAWKFIELD_ANSIBLE` | Proxmox API token for Ansible (Bristol) | ansible-base, ansible-proxmox |
 | `PROXMOX_TOKEN_LONDON_ANSIBLE` | Proxmox API token for Ansible (London) | ansible-base, ansible-proxmox |
 | `PROXMOX_TOKEN_HAWKFIELD_PACKER` | Proxmox API token for Packer (Bristol) | packer |
 | `PROXMOX_TOKEN_LONDON_PACKER` | Proxmox API token for Packer (London) | packer |
-| `PROXMOX_TOKEN_HAWKFIELD_TERRAFORM` | Proxmox API token for Terraform (Bristol) | terraform, terraform-plan, cluster-rebuild |
-| `PROXMOX_TOKEN_LONDON_TERRAFORM` | Proxmox API token for Terraform (London) | terraform, terraform-plan, cluster-rebuild |
+| `PROXMOX_TOKEN_HAWKFIELD_TERRAFORM` | Proxmox API token for Terraform (Bristol) | terraform, terraform-plan |
+| `PROXMOX_TOKEN_LONDON_TERRAFORM` | Proxmox API token for Terraform (London) | terraform, terraform-plan |
 | `PACKER_SSH_PASSWORD` | SSH password for Packer VM provisioning | packer |
 | `PROXMOX_ROOT_PASSWORD` | Root password for bootstrap | ansible-proxmox-bootstrap |
 | `GH_PAT` | GitHub Personal Access Token | ansible-proxmox-bootstrap |
