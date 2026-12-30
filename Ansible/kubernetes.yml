@@ -10,23 +10,6 @@
 - name: "Set up the nodes and Kubernetes"
   ansible.builtin.import_playbook: kubernetes-nodes.yml
 
-- name: "Configure kube-proxy strictARP"
-  hosts: kube_control_plane
-  become: true
-  run_once: true
-  tasks:
-    - name: "Enable strictARP in kube-proxy configmap"
-      ansible.builtin.shell:
-        cmd: |
-          set -o pipefail
-          kubectl get configmap kube-proxy -n kube-system -o yaml | \
-          sed 's/strictARP: false/strictARP: true/' | \
-          kubectl apply -f -
-        executable: /bin/bash
-      environment:
-        KUBECONFIG: /etc/kubernetes/admin.conf
-      changed_when: true
-
 - name: "Bootstrap Flux"
   hosts: kube_control_plane
   become: true

@@ -6,7 +6,7 @@ Bare metal load balancer used to give LoadBalanced IP addresses to services.
 
 Do the following from a kubernetes master as the user `kubernetes`
 
-1. Set strictARP to `true`
+1. If kube-proxy runs in IPVS mode, set strictARP to `true` (Hawkfield uses nftables, so skip this)
    ```bash
    kubectl get configmap kube-proxy -n kube-system -o yaml | \
    sed -e "s/strictARP: false/strictARP: true/" | \
