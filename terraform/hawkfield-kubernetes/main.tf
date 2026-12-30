@@ -87,9 +87,3 @@ resource "proxmox_vm_qemu" "node" {
     ]
   }
 }
-
-# Delete this once applied: planning a cluster rebuild fails while it is here.
-import {
-  to = proxmox_vm_qemu.node["k8s-hawk-6"]
-  id = "hawk03/qemu/116"
-}
