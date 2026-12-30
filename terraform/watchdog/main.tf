@@ -32,12 +32,11 @@ locals {
     # loss and a power cut all take this down together. Read it against the
     # public monitor — both down is the site, public alone is the ingress.
     "hawkfield gateway" = { hostname = "10.1.2.1", port = 443 }
-    # All three control planes individually: hawk-1 carries the VIP and does
-    # not fail over, so one node down is not the same event as the cluster
-    # being gone.
-    "k8s-hawk-1 api" = { hostname = "10.1.2.101", port = 6443 }
-    "k8s-hawk-2 api" = { hostname = "10.1.2.102", port = 6443 }
+    # Each control plane separately, so one node down reads differently from
+    # the cluster being gone.
     "k8s-hawk-3 api" = { hostname = "10.1.2.103", port = 6443 }
+    "k8s-hawk-4 api" = { hostname = "10.1.2.104", port = 6443 }
+    "k8s-hawk-5 api" = { hostname = "10.1.2.105", port = 6443 }
   }
 }
 

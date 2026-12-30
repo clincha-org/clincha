@@ -3,10 +3,12 @@
 Builds a new VM beside the old one, joins it, then removes the old one. etcd goes from three members
 to four and back. Allow about an hour, plus 30 minutes before starting another node.
 
-First run on 2026-12-30, when k8s-hawk-5 replaced k8s-hawk-2. Apps on the drained node moved in under
-a minute. The final Kubespray run took Plex, tdarr and Grafana down for 31 to 37 seconds.
+Used twice on 2026-12-30: k8s-hawk-5 replaced k8s-hawk-2, then k8s-hawk-4 replaced k8s-hawk-1. Expect
+apps on the drained node to be down for up to 4 minutes while images pull, and most apps to be down
+again for 30 to 60 seconds during the final Kubespray run.
 
-Replace **one node at a time**, and never run it with fewer than three healthy etcd members.
+Replace **one node at a time**, and never run it with fewer than three healthy etcd members. Avoid
+02:00 to 02:20 UTC, when UniFi devices install updates and reboot.
 
 ## Before you start
 
@@ -84,15 +86,18 @@ Three ignored `fatal` lines about etcd on the new node are normal. Then check th
      -e '{"ansible_user": "<you>", "ignore_assert_errors": true}'
    ```
    This removes the etcd member and **wipes Kubernetes and etcd from the old VM**, so it cannot
-   rejoin. It is no longer a quick way back.
+   rejoin. It is no longer a quick way back. If the last step, `Delete node`, fails to connect, an
+   admin kubeconfig still names the old node. Check the etcd member is gone, then run
+   `kubectl delete node <old>`.
 3. Take the old node out of the inventory and rerun, so etcd and the API servers list only current
    members. The new node's API server does not list itself until this is done:
    ```bash
    ansible-playbook kubernetes-nodes.yml -i inventory/hawkfield.nodes.yml --become --forks 1 \
      -e '{"ansible_user": "<you>", "ansible_ssh_pass": null, "upgrade_cluster_setup": true}'
    ```
-   It restarts each API server in turn. A node can go `NotReady` for a few seconds, and its apps
-   return 503 meanwhile, so check Plex and Factorio again first.
+   It restarts each API server in turn, and each kubelet only talks to its own. If that takes longer
+   than the 40-second node grace period, the node goes `NotReady` and its apps return 503 for about
+   30 seconds although they are still running. Check Plex and Factorio again first.
 4. If the old node was first, set `server` in the `cluster-info` ConfigMap in `kube-public` to a
    current node.
 5. Run `fstrim /` on the old VM, then on its host:
@@ -113,5 +118,9 @@ Use the checks in [kubernetes-upgrade.md](kubernetes-upgrade.md#check), and also
 - `etcd_backup_last_success_timestamp_seconds` and
   `kubernetes_certificate_expiry_timestamp_seconds` exist for the new node.
 
+Plex's session count comes from an exporter that polls every 15 minutes, and it can disappear after a
+network fault. Restart the `media-exporter` pod to refresh it.
+
 Then update everything that names the old node: Terraform, the watchdog monitors, the version-check
-script, the kubeconfig in RustFS and the hardware docs.
+script and the hardware docs. The kubeconfig in RustFS also needs refreshing after every swap.
+`kubernetes.yml` uploads it from whichever node its upload task picks, so check which address it has.

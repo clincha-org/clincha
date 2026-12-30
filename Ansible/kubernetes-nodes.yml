@@ -54,6 +54,16 @@
   hosts: kube_control_plane
   become: true
   tasks:
+    # kubeadm points a joined node's admin kubeconfig at the first control plane, which may be removed.
+    - name: "Point the admin kubeconfig at the local API server"
+      ansible.builtin.replace:
+        path: "{{ item }}"
+        regexp: 'server: https://[^:]+:6443'
+        replace: "server: https://127.0.0.1:6443"
+      loop:
+        - /etc/kubernetes/admin.conf
+        - /root/.kube/config
+
     - name: "Ensure .kube directory exists"
       ansible.builtin.file:
         path: "/home/kubernetes/.kube"
