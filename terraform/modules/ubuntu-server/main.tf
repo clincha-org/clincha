@@ -79,4 +79,9 @@ resource "proxmox_vm_qemu" "ubuntu_server" {
       slot     = "virtio1"
     }
   }
+
+  # Only used at creation. Proxmox does not report them, so an imported VM would be replaced.
+  lifecycle {
+    ignore_changes = [clone, full_clone]
+  }
 }
