@@ -7,7 +7,7 @@ Captured 2026-08-01; drive health and guests updated 2026-12-30.
 |---|---|
 | Management IP | 10.1.2.11 (vmbr0, 1GbE) / 10.1.2.21 (vmbr1, 10G) |
 | Access | `ssh root@10.1.2.11`, password in Bitwarden `Proxmox - root` |
-| OS | Proxmox VE 8.4.19, kernel 6.8.12-32-pve |
+| OS | Proxmox VE 9.3.1, kernel 7.0.14-25-pve (checked 2026-12-30) |
 | Firmware | AMI BIOS 4631, 14 Jan 2025. UEFI boot, Secure Boot disabled |
 | Out-of-band | None — consumer board, no BMC/IPMI |
 
@@ -107,7 +107,7 @@ The second X520 port is free if a second 10G link or a LACP bond is ever wanted.
 | 131 | dns-hawk-1 | LXC, running | 2 | 2 GiB | 8 GB `local-lvm` |
 | 101 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
 | 111 | k8s-hawk-1 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
-| 114 | k8s-hawk-4-unused | VM, retired | 10 | 32 GiB | on `fast` |
+| 114 | k8s-hawk-4-unused | VM, retired | 10 | 32 GiB | 80 GB `fast` |
 
 The retired VMs are stopped and do not start on boot. They stay until someone decides to delete them.
 

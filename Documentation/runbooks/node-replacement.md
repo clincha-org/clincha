@@ -23,12 +23,13 @@ Replace **one node at a time**, and never run it with fewer than three healthy e
 
 ## Build the VM
 
-On the Proxmox host. The settings must match `terraform/modules/ubuntu-server`:
+On the Proxmox host. The settings must match `terraform/hawkfield-kubernetes`:
 
 ```bash
 qm clone <template> <vmid> --name <new> --full 1 --storage <pool>
 qm set <vmid> --cores 10 --cpu host --memory 32768 --balloon 0 --agent 1 \
-  --scsihw virtio-scsi-single --onboot 1 --boot 'order=virtio0;ide2;net0'
+  --scsihw virtio-scsi-single --onboot 1 --boot 'order=virtio0;ide2;net0' \
+  --bios seabios --description 'Managed by Terraform.'
 qm set <vmid> --net0 virtio,bridge=vmbr1,mtu=1,queues=10
 qm set <vmid> --virtio0 <pool>:vm-<vmid>-disk-0,discard=on,iothread=1
 qm disk resize <vmid> virtio0 80G
@@ -143,22 +144,25 @@ network fault. Restart the `media-exporter` pod to refresh it.
 
 ## Hand the VM to Terraform
 
-In `terraform/hawkfield-kubernetes/main.tf`, copy an existing node's module and add an import block:
+In `terraform/hawkfield-kubernetes/main.tf`, add the node to `local.nodes` and import it:
 
 ```hcl
 import {
-  to = module.<new>.proxmox_vm_qemu.ubuntu_server
+  to = proxmox_vm_qemu.node["<new>"]
   id = "<host>/qemu/<vmid>"
 }
 ```
 
-The plan on the PR must show 0 to add and 0 to destroy. It also shows an in-place change for each
-imported VM, because the provider does not read every setting back. Keep `automatic_reboot = false`:
-the provider reboots a VM if Proxmox holds any setting as pending, and merging applies all the nodes at
-once. Before merging, check that `qm config <vmid>` has explicit `bios` and `kvm` lines. Without them,
-the apply leaves them pending and fails.
+The plan on the PR must say 0 to add, **0 to change** and 0 to destroy. Any change makes Terraform
+resend settings such as `bios`. If one is not already in the VM's config, Proxmox leaves it pending
+until a reboot. `ignore_changes` lists the attributes that always differ after an import, so Terraform
+does not manage those on these nodes.
 
-Delete the import blocks once they have been applied.
+k8s-hawk-4 and k8s-hawk-5 were built without `bios` set. The first real Terraform change to either one
+should therefore fail and ask for a reboot. Before making one, drain the node, run
+`qm set <vmid> --bios seabios` and reboot it.
+
+Delete the import block once it has been applied.
 
 ## Afterwards
 

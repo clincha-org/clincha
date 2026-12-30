@@ -37,7 +37,6 @@ resource "proxmox_vm_qemu" "ubuntu_server" {
   os_type            = "ubuntu"
   ipconfig0          = "ip=${var.ip_address}/24,gw=${var.gateway}"
   start_at_node_boot = true
-  automatic_reboot   = var.automatic_reboot
   power_state        = "running"
 
   tags = var.tags
@@ -79,10 +78,5 @@ resource "proxmox_vm_qemu" "ubuntu_server" {
       discard  = true
       slot     = "virtio1"
     }
-  }
-
-  # Only used at creation. Proxmox does not report them, so an imported VM would be replaced.
-  lifecycle {
-    ignore_changes = [clone, full_clone]
   }
 }

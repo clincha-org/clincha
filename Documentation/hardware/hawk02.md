@@ -7,7 +7,7 @@ Captured 2026-08-01; guests updated 2026-12-30.
 |---|---|
 | Management IP | 10.1.2.12 (vmbr0, 1GbE) / 10.1.2.22 (vmbr1, 10G) |
 | Access | `ssh root@10.1.2.12`, password in Bitwarden `Proxmox - root` |
-| OS | Proxmox VE 8.4.19, kernel 6.8.12-32-pve |
+| OS | Proxmox VE 9.3.1, kernel 7.0.14-25-pve (checked 2026-12-30) |
 | Firmware | AMI BIOS 4631, 14 Jan 2025. UEFI boot, Secure Boot disabled |
 | Out-of-band | None — consumer board, no BMC/IPMI |
 
