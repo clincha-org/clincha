@@ -93,7 +93,6 @@ GitHub Actions workflows use Tailscale to connect to internal infrastructure. Se
 - `packer.yaml` — VM template builds (weekly + on merge)
 - `terraform-plan.yaml` — plan on PRs for hawkfield + london
 - `terraform.yaml` — plan/apply for hawkfield
-- `cluster-rebuild.yaml` — full destroy/provision/configure (manual)
 
 ## Conventions
 

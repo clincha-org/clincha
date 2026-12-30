@@ -178,10 +178,6 @@ resend settings such as `bios`. If one is not already in the VM's config, Proxmo
 until a reboot. `ignore_changes` lists the attributes that always differ after an import, so Terraform
 does not manage those on these nodes.
 
-k8s-hawk-4 and k8s-hawk-5 were built without `bios` set. The first real Terraform change to either one
-should therefore fail and ask for a reboot. Before making one, drain the node, run
-`qm set <vmid> --bios seabios` and reboot it.
-
 Delete the import block once it has been applied.
 
 ## Afterwards

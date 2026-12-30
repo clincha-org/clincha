@@ -63,8 +63,12 @@ ssh-add ~/.ssh/ansible
 ### Run Ansible
 
 ```bash
-ansible-playbook kubernetes.yml -i inventory/hawkfield.proxmox.yml --vault-password-file vault --become
+ansible-playbook base.yml -i inventory/hawkfield.proxmox.yml --vault-password-file vault --become
 ```
+
+`kubernetes.yml` installs a whole cluster and is only for
+[rebuilding after losing one](../Documentation/runbooks/cluster-loss.md). Never run the `kubernetes*.yml`
+playbooks with `hawkfield.proxmox.yml`: it gives the etcd members different names.
 
 To apply only the etcd backup job, which `kubernetes.yml` also includes:
 
