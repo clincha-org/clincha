@@ -106,10 +106,6 @@ The second X520 port is free if a second 10G link or a LACP bond is ever wanted.
 | 117 | k8s-hawk-4 | VM, running | 10 | 32 GiB | 50 GB `local-lvm` |
 | 131 | dns-hawk-1 | LXC, running | 2 | 2 GiB | 8 GB `local-lvm` |
 | 101 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
-| 111 | k8s-hawk-1 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
-| 114 | k8s-hawk-4-unused | VM, retired | 10 | 32 GiB | 80 GB `fast` |
-
-The retired VMs are stopped and do not start on boot. They stay until someone decides to delete them.
 
 ## Needs a physical check
 
