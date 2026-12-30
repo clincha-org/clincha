@@ -96,9 +96,6 @@ NIC swap or the node comes back unreachable.
 | 115 | k8s-hawk-5 | VM, running | 10 | 32 GiB | 80 GB `local-lvm` |
 | 122 | claude-hawk-1 | VM, running | 4 | 8 GiB | 50 GB + 100 GB `local-lvm` |
 | 102 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
-| 112 | k8s-hawk-2 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
-
-`k8s-hawk-2` is stopped and does not start on boot. It stays until someone decides to delete it.
 
 ## Needs a physical check
 
