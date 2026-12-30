@@ -51,6 +51,18 @@ sudo rm /var/lib/etcd.0.0
 
 The 99th percentile sync time should be under 10 ms. Do not join a node that is well over it.
 
+Then run it again during a large write, which is what an image pull looks like:
+
+```bash
+sudo dd if=/dev/urandom of=/var/lib/fill bs=1M count=4096 conv=fdatasync &
+sudo fio --name=etcd --directory=/var/lib --rw=write --ioengine=sync --fdatasync=1 --bs=2300 --size=22m
+wait; sudo rm /var/lib/etcd.0.0 /var/lib/fill
+```
+
+hawk03's `fast` pool passed the first test at 1.6 ms, then had syncs waiting up to 3.9 seconds in this
+one. If you write your own test, use a named file. On ZFS, syncing a deleted file does nothing, so
+Python's `TemporaryFile` reports 0 ms on any drive.
+
 ## Join
 
 1. Add the new IP to the `etcd-backup` NFS export on hawkstore.
@@ -86,9 +98,13 @@ Three ignored `fatal` lines about etcd on the new node are normal. Then check th
      -e '{"ansible_user": "<you>", "ignore_assert_errors": true}'
    ```
    This removes the etcd member and **wipes Kubernetes and etcd from the old VM**, so it cannot
-   rejoin. It is no longer a quick way back. If the last step, `Delete node`, fails to connect, an
-   admin kubeconfig still names the old node. Check the etcd member is gone, then run
-   `kubectl delete node <old>`.
+   rejoin. It is no longer a quick way back.
+
+   kubeadm points a joined node's admin kubeconfig at the first control plane. `kubernetes-nodes.yml`
+   changes that to the node's own API server, because otherwise `kubectl` on the new nodes breaks when
+   the first node is removed. If the last step, `Delete node`, still fails to connect, check that the
+   etcd member is gone and `server` in `/etc/kubernetes/admin.conf` is `https://127.0.0.1:6443`, then
+   run `kubectl delete node <old>`.
 3. Take the old node out of the inventory and rerun, so etcd and the API servers list only current
    members. The new node's API server does not list itself until this is done:
    ```bash
@@ -98,6 +114,10 @@ Three ignored `fatal` lines about etcd on the new node are normal. Then check th
    It restarts each API server in turn, and each kubelet only talks to its own. If that takes longer
    than the 40-second node grace period, the node goes `NotReady` and its apps return 503 for about
    30 seconds although they are still running. Check Plex and Factorio again first.
+
+   **Open decision:** raising `kube_controller_node_monitor_grace_period` above 40 seconds should avoid
+   this. On 2026-12-30 the restarts took 39 and 43 seconds. The cost is that Kubernetes takes longer to
+   notice a node that really has failed. It has not been changed.
 4. If the old node was first, set `server` in the `cluster-info` ConfigMap in `kube-public` to a
    current node.
 5. Run `fstrim /` on the old VM, then on its host:
@@ -121,6 +141,27 @@ Use the checks in [kubernetes-upgrade.md](kubernetes-upgrade.md#check), and also
 Plex's session count comes from an exporter that polls every 15 minutes, and it can disappear after a
 network fault. Restart the `media-exporter` pod to refresh it.
 
-Then update everything that names the old node: Terraform, the watchdog monitors, the version-check
-script and the hardware docs. The kubeconfig in RustFS also needs refreshing after every swap.
+## Hand the VM to Terraform
+
+In `terraform/hawkfield-kubernetes/main.tf`, copy an existing node's module and add an import block:
+
+```hcl
+import {
+  to = module.<new>.proxmox_vm_qemu.ubuntu_server
+  id = "<host>/qemu/<vmid>"
+}
+```
+
+The plan on the PR must show 0 to add and 0 to destroy. It also shows an in-place change for each
+imported VM, because the provider does not read every setting back. Keep `automatic_reboot = false`:
+the provider reboots a VM if Proxmox holds any setting as pending, and merging applies all the nodes at
+once. Before merging, check that `qm config <vmid>` has explicit `bios` and `kvm` lines. Without them,
+the apply leaves them pending and fails.
+
+Delete the import blocks once they have been applied.
+
+## Afterwards
+
+Update everything else that names the old node: the watchdog monitors, the version-check script, the
+README and the hardware docs. The kubeconfig in RustFS also needs refreshing after every swap.
 `kubernetes.yml` uploads it from whichever node its upload task picks, so check which address it has.

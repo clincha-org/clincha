@@ -1,7 +1,7 @@
 # hawk01
 
-Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-1` and the `dns-hawk-1` resolver.
-Captured 2026-08-01.
+Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-4` and the `dns-hawk-1` resolver.
+Captured 2026-08-01; drive health and guests updated 2026-12-30.
 
 | | |
 |---|---|
@@ -56,19 +56,19 @@ going to a matched 2× 32 GiB kit would cost 16 GiB but run at full speed in dua
 
 | Device | Model | Size | Attach | Use | Health |
 |--------|-------|------|--------|-----|--------|
-| nvme0n1 | GIGABYTE GP-GSM2NE3128GNTD | 128 GB | M.2, PCIe 3.0 x4 | Proxmox root + `local-lvm` thin pool | **55% life used**, 41.8 TB written |
-| sda | KINGSTON SA400S37120G | 120 GB | SATA port 1 | ZFS `fast` mirror | 29,579 power-on hours |
-| sdb | KINGSTON SA400S37120G | 120 GB | SATA port 2 | ZFS `fast` mirror | 29,521 power-on hours |
+| nvme0n1 | GIGABYTE GP-GSM2NE3128GNTD | 128 GB | M.2, PCIe 3.0 x4 | Proxmox root + `local-lvm` thin pool | **36% life left** |
+| sda | KINGSTON SA400S37120G | 120 GB | SATA port 1 | ZFS `fast` mirror | **10% life left** |
+| sdb | KINGSTON SA400S37120G | 120 GB | SATA port 2 | ZFS `fast` mirror | **0% life left** |
 
-- `fast` — ZFS mirror, 111 GB, 10% used, ONLINE, last scrub clean 12 Jul 2026. Shared storage
-  definition covers hawk01/02/03.
-- `local-lvm` — LVM-thin on the NVMe, 53.9 GB pool.
+- `fast` — ZFS mirror, 111 GB. **Do not put etcd or a Kubernetes node on it.** The slowest 1% of small
+  synced writes took 528–841 ms, against about 5 ms on the NVMe.
+- `local-lvm` — LVM-thin on the NVMe, 69 GB pool. Too small for an 80 GB node disk, so `k8s-hawk-4` has
+  50 GB. If the pool fills, every guest on the host stops.
+- A 1 TB Crucial P510 is to replace the NVMe: [#689](https://github.com/clincha-org/clincha/issues/689).
 
 **Free attach points:** 4 of 6 SATA connectors (`SATA6G_1`–`SATA6G_6` per firmware) and no free
 M.2 — the single M.2 socket is occupied. Adding bulk storage means SATA, or an NVMe on a x1
 adapter in the free PCIe slot (which would cap at ~500 MB/s).
-
-The boot NVMe at 55% endurance is the thing to watch on this node.
 
 ## Expansion slots
 
@@ -103,12 +103,13 @@ The second X520 port is free if a second 10G link or a LACP bond is ever wanted.
 
 | VMID | Name | Type | vCPU | RAM | Disks |
 |------|------|------|------|-----|-------|
-| 111 | k8s-hawk-1 | VM, running | 10 | 64 GiB | 50 GB `local-lvm` + 100 GB `fast` |
+| 117 | k8s-hawk-4 | VM, running | 10 | 32 GiB | 50 GB `local-lvm` |
 | 131 | dns-hawk-1 | LXC, running | 2 | 2 GiB | 8 GB `local-lvm` |
 | 101 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
+| 111 | k8s-hawk-1 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
+| 114 | k8s-hawk-4-unused | VM, retired | 10 | 32 GiB | on `fast` |
 
-64 GiB of the host's 80 GiB is committed to `k8s-hawk-1`, leaving little headroom — memory is
-the binding constraint on this node, not CPU.
+The retired VMs are stopped and do not start on boot. They stay until someone decides to delete them.
 
 ## Needs a physical check
 

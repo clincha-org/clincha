@@ -1,6 +1,7 @@
 # hawk03
 
-Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-3`. Captured 2026-08-01.
+Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-3`. Captured 2026-08-01; `fast` drives and guests
+updated 2026-12-30.
 
 | | |
 |---|---|
@@ -49,7 +50,9 @@ Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-3`. Captured 2026-08-01.
 | sda | GIGABYTE GP-GSTFS31120GNTD | 120 GB | SATA port 1 | ZFS `fast` mirror | 34,024 power-on hours |
 | sdb | GIGABYTE GP-GSTFS31120GNTD | 120 GB | SATA port 2 | ZFS `fast` mirror | 34,016 power-on hours, link negotiated at 3 Gb/s |
 
-- `fast` — ZFS mirror, 111 GB, 15% used, ONLINE, last scrub clean 12 Jul 2026.
+- `fast` — ZFS mirror, 111 GB. The drives have 78% and 74% life left. Small synced writes are quick
+  (99th percentile 1.6 ms), but under a 4 GB sustained write it drops to about 20 MB/s and syncs wait up
+  to 3.9 seconds. A large image pull there could stall etcd.
 - `sdb` has trained down to SATA 3 Gb/s rather than 6 Gb/s. Usually a cable or port issue and
   worth reseating next time the case is open; the drive itself reports SATA 3.2 capable.
 - These two SSDs have ~34,000 hours (nearly 4 years) on them, the oldest drives in the cluster.
@@ -79,7 +82,7 @@ PCIe layout. Names are pinned there, so update the file before any board or NIC 
 
 | VMID | Name | Type | vCPU | RAM | Disks |
 |------|------|------|------|-----|-------|
-| 113 | k8s-hawk-3 | VM, running | 10 | 64 GiB | 50 GB `local-lvm` + 100 GB `fast` |
+| 113 | k8s-hawk-3 | VM, running | 10 | 32 GiB | 50 GB `local-lvm` |
 | 103 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
 
 ## Needs a physical check

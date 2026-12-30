@@ -41,6 +41,12 @@ variable "agent" {
   type        = number
 }
 
+variable "automatic_reboot" {
+  description = "Let Terraform reboot the VM when a change needs it; false makes the apply fail instead"
+  default     = true
+  type        = bool
+}
+
 # NET
 variable "ip_address" {
   description = "The IP address of the node"
