@@ -1,13 +1,13 @@
 # hawk03
 
-Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-3`. Captured 2026-08-01; `fast` drives and guests
+Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-6`. Captured 2026-08-01; `fast` drives and guests
 updated 2026-12-30.
 
 | | |
 |---|---|
 | Management IP | 10.1.2.13 (vmbr0, 1GbE) / 10.1.2.23 (vmbr1, 10G) |
 | Access | `ssh root@10.1.2.13`, password in Bitwarden `Proxmox - root` |
-| OS | Proxmox VE 8.4.19, kernel 6.8.12-32-pve at capture; since upgraded to 9.x, exact version not checked |
+| OS | Proxmox VE 9.3.1, kernel 7.0.14-25-pve (checked 2026-12-30) |
 | Firmware | AMI BIOS 4631, 14 Jan 2025. UEFI boot, Secure Boot disabled |
 | Out-of-band | None — consumer board, no BMC/IPMI |
 
@@ -82,8 +82,12 @@ PCIe layout. Names are pinned there, so update the file before any board or NIC 
 
 | VMID | Name | Type | vCPU | RAM | Disks |
 |------|------|------|------|-----|-------|
-| 113 | k8s-hawk-3 | VM, running | 10 | 32 GiB | 50 GB `local-lvm` |
+| 116 | k8s-hawk-6 | VM, running | 10 | 32 GiB | 50 GB `local-lvm` |
 | 103 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
+| 113 | k8s-hawk-3 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
+
+`k8s-hawk-3` no longer runs Kubernetes and does not start on boot. It stays until someone decides to
+delete it.
 
 ## Needs a physical check
 
