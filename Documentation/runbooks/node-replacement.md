@@ -16,6 +16,8 @@ Replace **one node at a time**, and never run it with fewer than three healthy e
 - The host needs memory for both VMs. A new node used 16 GB within half an hour.
 - On hawk01 and hawk03, `local-lvm` is small. If the thin pool fills, every VM on the host stops.
   Run `fstrim /` on the old node first, and watch `lvs pve`.
+- Building the VM on the same drive as a running node can stall etcd. On 2026-12-30 it held up the
+  etcd leader for 5 seconds. Move the leader to another host first with `etcdctl move-leader`.
 
 ## Build the VM
 
@@ -95,10 +97,10 @@ Three ignored `fatal` lines about etcd on the new node are normal. Then check th
    current node.
 5. Run `fstrim /` on the old VM, then on its host:
    ```bash
-   qm set <old vmid> --onboot 0 --delete tags
+   qm set <old vmid> --onboot 0 --tags retired
    qm shutdown <old vmid>
    ```
-   Stopped VMs stay in the Proxmox inventory, so the hourly base run fails if the tags stay.
+   Stopped VMs stay in the Proxmox inventory, so with the old tags the hourly base run would fail.
 
 ## Check
 
