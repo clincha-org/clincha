@@ -53,7 +53,7 @@ fails after etcd has already been upgraded. Rerunning the same command is safe.
 kubectl get nodes -o wide
 kubectl get pods -A | grep -vE 'Running|Completed'
 kubectl get kustomizations,helmreleases -A | grep -v True
-kubectl get cm kube-proxy -n kube-system -o yaml | grep strictARP      # must be true
+kubectl get cm kube-proxy -n kube-system -o yaml | grep '^    mode:'   # must be nftables
 kubectl get --raw /api/v1/nodes/<node>/proxy/configz | jq '.kubeletconfig | with_entries(select(.key | test("^image")))'
 ```
 

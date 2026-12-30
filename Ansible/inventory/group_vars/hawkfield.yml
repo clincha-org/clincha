@@ -3,8 +3,9 @@
 kube_version: "1.36.4"
 cluster_name: "hawkfield"
 dns_domain: "hawkfield.clinch-home.com"
-# MetalLB needs this while kube-proxy runs in IPVS mode.
-kube_proxy_strict_arp: true
+# Change these two together: Calico must match kube-proxy.
+kube_proxy_mode: nftables
+calico_nftable_mode: Enabled
 # Below the 80% HostDiskUsageHigh threshold, so cleanup runs before the alert.
 kubelet_image_gc_high_threshold: 70
 kubelet_image_gc_low_threshold: 60
