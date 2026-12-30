@@ -11,7 +11,7 @@ Captured 2026-08-01.
 | Firmware | HP BIOS Q26 Ver. 02.16.00, 15 Apr 2021. UEFI boot, Secure Boot disabled |
 | Out-of-band | None enabled (see [Expansion](#expansion-slots)) |
 
-This node runs a **different Proxmox major version** from the Hawkfield nodes (9.2.6 vs 8.4.19)
+This node runs a **different Proxmox major version** from the Hawkfield nodes (9.2.6 vs 8.4.19 at capture; Hawkfield has since moved to 9.x)
 on a much newer kernel. Worth reconciling before any cross-site clustering work.
 
 ## Chassis and board

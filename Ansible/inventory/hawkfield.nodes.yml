@@ -1,32 +1,39 @@
 ---
-# For kubernetes-upgrade.yml. Kubespray names etcd members by host order, so keep this order:
-# the live members are etcd1 = hawk-1, etcd2 = hawk-3, etcd3 = hawk-2.
+# For kubernetes-nodes.yml and kubernetes-upgrade.yml. Kubespray treats the first host as the main
+# control plane, and would otherwise name etcd members by host order.
 all:
   children:
     hawkfield:
       hosts:
-        k8s-hawk-1:
-          ansible_host: 10.1.2.101
+        k8s-hawk-5:
+          ansible_host: 10.1.2.105
+          etcd_member_name: etcd5
         k8s-hawk-3:
           ansible_host: 10.1.2.103
-        k8s-hawk-2:
-          ansible_host: 10.1.2.102
+          etcd_member_name: etcd2
+        k8s-hawk-4:
+          ansible_host: 10.1.2.104
+          etcd_member_name: etcd4
     kube_control_plane:
       hosts:
-        k8s-hawk-1:
+        k8s-hawk-5:
         k8s-hawk-3:
-        k8s-hawk-2:
+        k8s-hawk-4:
     etcd:
       hosts:
-        k8s-hawk-1:
+        k8s-hawk-5:
         k8s-hawk-3:
-        k8s-hawk-2:
+        k8s-hawk-4:
     kube_node:
       hosts:
-        k8s-hawk-1:
+        k8s-hawk-5:
         k8s-hawk-3:
-        k8s-hawk-2:
+        k8s-hawk-4:
     k8s_cluster:
       children:
         kube_control_plane:
         kube_node:
+    # Only for the CLI versions in group_vars/kubernetes.yml.
+    kubernetes:
+      children:
+        k8s_cluster:

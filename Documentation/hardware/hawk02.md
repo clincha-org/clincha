@@ -1,13 +1,13 @@
 # hawk02
 
-Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-2` and `claude-hawk-1` (Dave).
-Captured 2026-08-01.
+Proxmox hypervisor, Hawkfield. Hosts `k8s-hawk-5` and `claude-hawk-1` (Dave).
+Captured 2026-08-01; guests updated 2026-12-30.
 
 | | |
 |---|---|
 | Management IP | 10.1.2.12 (vmbr0, 1GbE) / 10.1.2.22 (vmbr1, 10G) |
 | Access | `ssh root@10.1.2.12`, password in Bitwarden `Proxmox - root` |
-| OS | Proxmox VE 8.4.19, kernel 6.8.12-32-pve |
+| OS | Proxmox VE 9.3.1, kernel 7.0.14-25-pve (checked 2026-12-30) |
 | Firmware | AMI BIOS 4631, 14 Jan 2025. UEFI boot, Secure Boot disabled |
 | Out-of-band | None — consumer board, no BMC/IPMI |
 
@@ -62,12 +62,11 @@ Two things differ from the other nodes:
 - **The `fast` ZFS mirror does not exist here.** `sda` carries a label for pool `fast` as a
   member of a two-disk mirror, but its partner is gone and `zpool import` finds nothing —
   the SSD was replaced (1,486 hours on the current one) and the pool was never rebuilt.
-  `storage.cfg` still lists hawk02 as a `fast` node, and `k8s-hawk-2`'s 100 GB data disk sits on
-  `local-lvm` while hawk01/hawk03 put theirs on `fast`. Either rebuild the mirror with a second
-  SSD, or drop hawk02 from the `fast` node list.
+  `storage.cfg` still lists hawk02 as a `fast` node. Nothing here uses it, so drop hawk02 from that
+  list.
 - The 1 TB Crucial P510 is a PCIe 5.0 drive running at Gen3 x4 — the board's ceiling. It is the
-  largest and healthiest boot drive in the cluster, and the obvious donor if hawk01's 55%-worn
-  NVMe needs replacing.
+  largest and healthiest boot drive in the cluster. hawk01 is to get a matching one
+  ([#689](https://github.com/clincha-org/clincha/issues/689)).
 
 **Free attach points:** 5 of 6 SATA connectors, no free M.2.
 
@@ -94,9 +93,12 @@ NIC swap or the node comes back unreachable.
 
 | VMID | Name | Type | vCPU | RAM | Disks |
 |------|------|------|------|-----|-------|
-| 112 | k8s-hawk-2 | VM, running | 10 | 64 GiB | 50 GB + 100 GB, both `local-lvm` |
+| 115 | k8s-hawk-5 | VM, running | 10 | 32 GiB | 80 GB `local-lvm` |
 | 122 | claude-hawk-1 | VM, running | 4 | 8 GiB | 50 GB + 100 GB `local-lvm` |
 | 102 | ubuntu2404 | VM template, stopped | 2 | 4 GiB | 50 GB |
+| 112 | k8s-hawk-2 | VM, retired | 10 | 32 GiB | 50 GB `local-lvm` |
+
+`k8s-hawk-2` is stopped and does not start on boot. It stays until someone decides to delete it.
 
 ## Needs a physical check
 

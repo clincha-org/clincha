@@ -12,7 +12,7 @@ import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-API_SERVER = "https://10.1.2.101:6443"
+API_SERVER = "https://10.1.2.105:6443"
 UPGRADE_DAYS = 30
 SUPPORT_DAYS = 60
 

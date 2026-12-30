@@ -1,0 +1,162 @@
+---
+- name: "Prepare Kubernetes nodes"
+  hosts: kube_node
+  become: true
+  tasks:
+    # The template's disk is 50 GB, and cloud-init does not grow a partition that holds LVM.
+    - name: "Grow the root partition to fill the disk"
+      ansible.builtin.command:
+        cmd: growpart /dev/vda 3
+      register: growpart
+      changed_when: growpart.rc == 0
+      failed_when: growpart.rc != 0 and 'NOCHANGE' not in growpart.stdout
+
+    - name: "Grow the volume group"
+      community.general.lvg:
+        vg: ubuntu-vg
+        pvs: /dev/vda3
+        pvresize: true
+
+    - name: "Grow the root filesystem"
+      community.general.lvol:
+        vg: ubuntu-vg
+        lv: ubuntu-lv
+        size: 100%VG
+        resizefs: true
+
+    - name: "Install NFS Common"
+      ansible.builtin.package:
+        name: nfs-common
+        state: present
+
+    - name: "Disable multipath service"
+      ansible.builtin.systemd:
+        name: multipathd
+        enabled: false
+        state: stopped
+
+    - name: "Enable dm_crypt kernel module"
+      community.general.modprobe:
+        name: dm_crypt
+        state: present
+        persistent: present
+
+- name: "Create cluster"
+  ansible.builtin.import_playbook: kubernetes_sigs.kubespray.cluster
+
+- name: "Back up etcd"
+  ansible.builtin.import_playbook: etcd-backup.yml
+
+- name: "Export node metrics"
+  ansible.builtin.import_playbook: kubernetes-metrics.yml
+
+- name: "Configure kubernetes user"
+  hosts: kube_control_plane
+  become: true
+  tasks:
+    # kubeadm points a joined node's admin kubeconfig at the first control plane, which may be removed.
+    - name: "Point the admin kubeconfig at the local API server"
+      ansible.builtin.replace:
+        path: "{{ item }}"
+        regexp: 'server: https://[^:]+:6443'
+        replace: "server: https://127.0.0.1:6443"
+      loop:
+        - /etc/kubernetes/admin.conf
+        - /root/.kube/config
+
+    - name: "Ensure .kube directory exists"
+      ansible.builtin.file:
+        path: "/home/kubernetes/.kube"
+        state: directory
+        mode: "0770"
+        owner: "kubernetes"
+        group: "kubernetes"
+
+    - name: "Symlink kubectl admin.conf to /home/kubernetes/.kube/conf"
+      ansible.builtin.file:
+        src: /etc/kubernetes/admin.conf
+        dest: /home/kubernetes/.kube/config
+        state: link
+        owner: "kubernetes"
+        group: "kubernetes"
+
+    - name: "Alias k"
+      ansible.builtin.lineinfile:
+        path: /home/kubernetes/.bashrc
+        line: "alias k=kubectl"
+        regexp: "^alias k=kubectl$"
+        state: present
+
+    - name: "Autocomplete kubectl"
+      ansible.builtin.lineinfile:
+        path: /home/kubernetes/.bashrc
+        line: "source <(kubectl completion bash)"
+        regexp: "^source <(kubectl completion bash)$"
+        state: present
+
+    - name: "Autocomplete k"
+      ansible.builtin.lineinfile:
+        path: /home/kubernetes/.bashrc
+        line: "complete -o default -F __start_kubectl k"
+        regexp: "^complete -o default -F __start_kubectl k$"
+        state: present
+
+    - name: "Install Flux"
+      ansible.builtin.unarchive:
+        src: "{{ flux_release }}/v{{ flux_version }}/flux_{{ flux_version }}_linux_amd64.tar.gz"
+        dest: "/usr/local/bin"
+        extra_opts:
+          - flux
+        remote_src: true
+        owner: "kubernetes"
+        group: "kubernetes"
+        mode: "0775"
+      vars:
+        flux_release: https://github.com/fluxcd/flux2/releases/download
+
+    - name: "Autocomplete flux"
+      ansible.builtin.lineinfile:
+        path: /home/kubernetes/.bashrc
+        line: "source <(flux completion bash)"
+        regexp: "^source <(flux completion bash)$"
+        state: present
+
+- name: "Install Helm"
+  hosts: kube_control_plane
+  become: true
+  roles:
+    - role: helm
+
+- name: "Allow LoadBalancer announcement from control-plane nodes"
+  hosts: kube_control_plane
+  become: true
+  run_once: true
+  tasks:
+    - name: "Install Kubernetes Python"
+      ansible.builtin.package:
+        name: python3-kubernetes
+        state: present
+
+    - name: "Get control-plane nodes"
+      kubernetes.core.k8s_info:
+        kind: Node
+        label_selectors:
+          - "node-role.kubernetes.io/control-plane"
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+      register: cp_nodes
+
+    - name: "Remove exclude-from-external-load-balancers label for MetalLB L2"
+      kubernetes.core.k8s:
+        state: patched
+        merge_type: merge
+        definition:
+          apiVersion: v1
+          kind: Node
+          metadata:
+            name: "{{ item }}"
+            labels:
+              node.kubernetes.io/exclude-from-external-load-balancers: null
+      loop: "{{ cp_nodes.resources | map(attribute='metadata.name') | list }}"
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf

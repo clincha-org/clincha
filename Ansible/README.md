@@ -50,8 +50,8 @@ pip install -r requirements.txt
 ansible-galaxy install -r galaxy-requirements.yml
 ```
 
-`kubernetes.yml` and `kubernetes-upgrade.yml` need a newer Ansible than the rest. Use a separate
-virtualenv with `requirements-kubespray.txt` for those two.
+`kubernetes.yml`, `kubernetes-nodes.yml` and `kubernetes-upgrade.yml` need a newer Ansible than the
+rest. Use a separate virtualenv with `requirements-kubespray.txt` for those three.
 
 ### Load ssh keys
 

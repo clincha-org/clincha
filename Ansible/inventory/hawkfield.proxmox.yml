@@ -15,10 +15,12 @@ compose:
   site: "'hawkfield'"
 groups:
   hawkfield: true
-  base: "'base' in (proxmox_tags_parsed|list)"
-  kube_control_plane: "'kubernetes_master' in (proxmox_tags_parsed|list)"
-  etcd: "'kubernetes_master' in (proxmox_tags_parsed|list)"
-  kube_node: "'kubernetes_worker' in (proxmox_tags_parsed|list)"
-  k8s_cluster: "'kubernetes_worker' in (proxmox_tags_parsed|list) or 'kubernetes_master' in (proxmox_tags_parsed|list)"
-  claude: "'claude' in (proxmox_tags_parsed|list)"
-  adguard: "'adguard' in (proxmox_tags_parsed|list)"
+  base: "'base' in (proxmox_tags_parsed | default([]))"
+  kube_control_plane: "'kubernetes_master' in (proxmox_tags_parsed | default([]))"
+  etcd: "'kubernetes_master' in (proxmox_tags_parsed | default([]))"
+  kube_node: "'kubernetes_worker' in (proxmox_tags_parsed | default([]))"
+  k8s_cluster: >-
+    'kubernetes_worker' in (proxmox_tags_parsed | default([])) or
+    'kubernetes_master' in (proxmox_tags_parsed | default([]))
+  claude: "'claude' in (proxmox_tags_parsed | default([]))"
+  adguard: "'adguard' in (proxmox_tags_parsed | default([]))"
