@@ -1,0 +1,13 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: reading-spots-certificate
+  namespace: reading-spots
+spec:
+  secretName: reading-spots-certificate-secret
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    - reading.clinch-home.com
