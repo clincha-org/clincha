@@ -48,7 +48,7 @@ spec:
             - name: WP_HOME
               value: https://reading.clinch-home.com
             - name: WP_ADMIN_USER
-              value: angus
+              value: clincha
             - name: WP_ADMIN_EMAIL
               value: reading@clinch-home.com
             - name: WP_ADMIN_PASSWORD_FILE
