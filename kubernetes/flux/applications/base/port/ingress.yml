@@ -1,0 +1,21 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: port
+  namespace: port
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: port-certificate-secret
+  rules:
+    - host: port.clinch-home.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: port
+                port:
+                  number: 80
