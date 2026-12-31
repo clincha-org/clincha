@@ -1,0 +1,133 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reading-spots
+  namespace: reading-spots
+  labels:
+    name: reading-spots
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      name: reading-spots
+  template:
+    metadata:
+      labels:
+        name: reading-spots
+    spec:
+      serviceAccountName: reading-spots
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: reading-spots-ghcr
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 3037
+        runAsGroup: 3037
+        fsGroup: 3037
+      containers:
+        - name: reading-spots
+          image: ghcr.io/clincha-org/reading-spots:af9ee3bdfa782971641faf7322c3ec3060567da8
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: HOME
+              value: /tmp
+            - name: WORDPRESS_DB_HOST
+              value: 10.1.2.10:3306
+            - name: WORDPRESS_DB_NAME
+              value: reading_spots
+            - name: WORDPRESS_DB_USER
+              value: reading_spots
+            - name: WORDPRESS_DB_PASSWORD_FILE
+              value: /secrets/db-password
+            - name: WP_HOME
+              value: https://reading.clinch-home.com
+            - name: WP_ADMIN_USER
+              value: angus
+            - name: WP_ADMIN_EMAIL
+              value: reading@clinch-home.com
+            - name: WP_ADMIN_PASSWORD_FILE
+              value: /secrets/admin-password
+            - name: WORDPRESS_CONFIG_EXTRA
+              value: |
+                define('WP_HOME', 'https://reading.clinch-home.com');
+                define('WP_SITEURL', 'https://reading.clinch-home.com');
+                define('DISALLOW_FILE_EDIT', true);
+                define('WP_AUTO_UPDATE_CORE', 'minor');
+          startupProbe:
+            httpGet:
+              path: /wp-login.php
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: reading.clinch-home.com
+                - name: X-Forwarded-Proto
+                  value: https
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /wp-login.php
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: reading.clinch-home.com
+                - name: X-Forwarded-Proto
+                  value: https
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /var/www/html
+              name: html
+            - mountPath: /var/www/html/wp-content
+              name: wp-content
+            - mountPath: /var/run/apache2
+              name: apache-run
+            - mountPath: /var/lock/apache2
+              name: apache-lock
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /secrets
+              name: secrets
+              readOnly: true
+      volumes:
+        - name: html
+          emptyDir: {}
+        - name: apache-run
+          emptyDir: {}
+        - name: apache-lock
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: wp-content
+          nfs:
+            path: /mnt/userstore/reading-spots
+            server: 10.1.2.10
+        - name: secrets
+          secret:
+            secretName: reading-spots-secrets
+            defaultMode: 0440
