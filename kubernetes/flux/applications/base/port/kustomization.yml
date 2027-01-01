@@ -8,5 +8,3 @@ resources:
   - ingress.yml
   - certificate.yml
   - network-policy.yml
-  - port-4-1.yml
-  - port-5.yml
