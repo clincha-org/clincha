@@ -1,0 +1,110 @@
+# Playtest copy of Port v0.5.0, next to the main one.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: port-5
+  namespace: port
+  labels:
+    name: port-5
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: port-5
+  template:
+    metadata:
+      labels:
+        name: port-5
+    spec:
+      serviceAccountName: port
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+      containers:
+        - name: port-5
+          image: ghcr.io/clincha/port:a98b92082efb0ef61bf8b6f972c885dfcbf5372d
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: port-5
+  namespace: port
+spec:
+  selector:
+    name: port-5
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: port-5
+  namespace: port
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: port-5-certificate-secret
+  rules:
+    - host: port-5.clinch-home.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: port-5
+                port:
+                  number: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: port-5-certificate
+  namespace: port
+spec:
+  secretName: port-5-certificate-secret
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    - port-5.clinch-home.com
