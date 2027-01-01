@@ -1,4 +1,4 @@
-# Playtest copy of Port v0.5.0, next to the main one.
+# Playtest copy of Port v0.5.1, next to the main one.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -25,7 +25,7 @@ spec:
         runAsGroup: 101
       containers:
         - name: port-5
-          image: ghcr.io/clincha/port:a98b92082efb0ef61bf8b6f972c885dfcbf5372d
+          image: ghcr.io/clincha/port:ee5eb97ad659dbe86366a950a44d6c7df30911ec
           ports:
             - containerPort: 8080
               name: http
