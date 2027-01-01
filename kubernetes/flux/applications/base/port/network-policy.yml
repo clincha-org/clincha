@@ -21,6 +21,7 @@ spec:
         operator: In
         values:
           - port
+          - port-5
           - port-4-1
   policyTypes:
     - Ingress
