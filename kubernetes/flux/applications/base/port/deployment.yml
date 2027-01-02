@@ -24,7 +24,7 @@ spec:
         runAsGroup: 101
       containers:
         - name: port
-          image: ghcr.io/clincha/port:08b98cd032158ed5fa45d43443efe823358e568a
+          image: ghcr.io/clincha/port:832b564964a057b87cad415a271125f5096fb44a
           ports:
             - containerPort: 8080
               name: http
