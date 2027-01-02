@@ -1,0 +1,110 @@
+# Playtest copy of Port's roads branch (clincha/Port#14), next to the main one.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: port-roads
+  namespace: port
+  labels:
+    name: port-roads
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: port-roads
+  template:
+    metadata:
+      labels:
+        name: port-roads
+    spec:
+      serviceAccountName: port
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+      containers:
+        - name: port-roads
+          image: ghcr.io/clincha/port:c7f8de7e1f24dbb82360a77d6e6a72fe8b641c91
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: port-roads
+  namespace: port
+spec:
+  selector:
+    name: port-roads
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: port-roads
+  namespace: port
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: port-roads-certificate-secret
+  rules:
+    - host: port-roads.clinch-home.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: port-roads
+                port:
+                  number: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: port-roads-certificate
+  namespace: port
+spec:
+  secretName: port-roads-certificate-secret
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer
+  dnsNames:
+    - port-roads.clinch-home.com

@@ -82,6 +82,8 @@ adguard_local_dns_entries:
     answer: "10.1.2.205"
   - domain: "port.clinch-home.com"
     answer: "10.1.2.205"
+  - domain: "port-roads.clinch-home.com"
+    answer: "10.1.2.205"
   - domain: "anchor.clinch-home.com"
     answer: "10.1.2.205"
   - domain: "headlamp.clinch-home.com"
