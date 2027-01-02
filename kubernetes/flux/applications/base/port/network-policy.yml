@@ -16,8 +16,12 @@ metadata:
   namespace: port
 spec:
   podSelector:
-    matchLabels:
-      name: port
+    matchExpressions:
+      - key: name
+        operator: In
+        values:
+          - port
+          - port-roads
   policyTypes:
     - Ingress
   ingress:
